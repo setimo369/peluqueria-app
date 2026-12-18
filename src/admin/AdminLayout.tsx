@@ -40,7 +40,7 @@ export default function AdminLayout() {
   tzRef.current = settings?.timezone ?? 'America/La_Paz'
 
   const whatsappShareUrl = (() => {
-    const url = new URL('https://whatsapp.com')
+    const url = new URL('https://api.whatsapp.com/send')
     url.searchParams.set(
       'text',
       `¡Hola! Te comparto la app de ${brand.name} para que reserves tu corte fácil sin esperar 💈\nEntra aquí y toca "Instalar app": ${window.location.origin}`,
