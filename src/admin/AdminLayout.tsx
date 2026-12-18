@@ -39,6 +39,10 @@ export default function AdminLayout() {
   const tzRef = useRef(settings?.timezone ?? 'America/La_Paz')
   tzRef.current = settings?.timezone ?? 'America/La_Paz'
 
+  const shareText = encodeURIComponent(
+    `¡Hola! Te comparto la app de ${brand.name} para que reserves tu corte fácil sin esperar 💈\nEntra aquí y toca "Instalar app": https://barberianemo.vercel.app`
+  )
+
   const notifyNew = useCallback((a: AdminAppointment) => {
     const tz = tzRef.current
     const text = `${a.clients?.full_name ?? 'Cliente'} · ${a.services?.name ?? 'Servicio'} · ${capitalize(
@@ -94,6 +98,14 @@ export default function AdminLayout() {
             {brand.name} · Admin
           </Link>
           <div className="flex items-center gap-3 text-sm">
+            <a
+              href={`https://wa.me{shareText}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-primary bg-primary/10 px-3 py-1 font-semibold text-primary hover:bg-primary hover:text-primary-ink"
+            >
+              Enviar app por WhatsApp
+            </a>
             {perm === 'default' && (
               <button type="button" onClick={() => void enableNotifications()} className="text-primary underline">
                 Activar avisos

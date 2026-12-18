@@ -35,10 +35,6 @@ export default function Home() {
     return [...map.entries()]
   }, [services])
 
-  const shareText = encodeURIComponent(
-    `¡Reserva tu próximo corte en ${brand.name} desde nuestra app! 💈\nEntra aquí y toca "Instalar app": https://vercel.app`
-  )
-
   return (
     <div className="min-h-screen pb-24">
       <header
@@ -67,14 +63,6 @@ export default function Home() {
             Reservar cita
           </Link>
           <InstallButton />
-          <a
-            href={`https://wa.me{shareText}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-brand border border-line bg-surface px-6 py-3 font-semibold text-primary transition hover:border-primary"
-          >
-            Compartir app
-          </a>
         </div>
       </header>
 
