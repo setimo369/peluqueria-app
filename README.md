@@ -11,6 +11,14 @@
 3. Elegir tema: `barberia`, `salon` o `peluqueria` (se definen en `src/themes.ts`).
 4. Configurar `.env` y desplegar.
 
+## Panel administrativo (/admin)
+1. En Supabase > Authentication > Users crea el usuario del dueño (marca "Auto Confirm User").
+2. Ejecuta en el SQL Editor (con su correo):
+   `insert into public.admin_users (user_id) select id from auth.users where email = 'dueno@ejemplo.com';`
+3. Entra a `tu-sitio/admin`. Citas, servicios, equipo, horarios, bloqueos, clientes y ajustes.
+4. Las reservas nuevas avisan en tiempo real (sonido + aviso) mientras el panel esté abierto.
+   Pulsa "Activar avisos" para recibir también la notificación del navegador.
+
 ## App instalable (PWA)
 La app se instala en Android, iPhone, Windows y Mac desde el botón «Instalar app».
 - Los iconos se generan solos con los colores del tema (`npm run icons`). Para usar el

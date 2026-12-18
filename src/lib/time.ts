@@ -67,3 +67,49 @@ export function formatYmd(ymd: string, locale: string, opts: Intl.DateTimeFormat
     new Date(Date.UTC(y, m - 1, d)),
   )
 }
+
+function tzOffsetMs(ts: number, tz: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(new Date(ts))
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0)
+  const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'))
+  return asUtc - (ts - (ts % 1000))
+}
+
+/** Convierte fecha + hora locales del negocio (YYYY-MM-DD, HH:MM) a un instante ISO (UTC) */
+export function zonedToIso(ymd: string, hhmm: string, tz: string): string {
+  const [y, m, d] = ymd.split('-').map(Number)
+  const [hh, mm] = hhmm.split(':').map(Number)
+  const guess = Date.UTC(y, m - 1, d, hh, mm)
+  let ts = guess
+  for (let i = 0; i < 2; i++) ts = guess - tzOffsetMs(ts, tz)
+  return new Date(ts).toISOString()
+}
+
+/** Fecha local del negocio (YYYY-MM-DD) de un instante */
+export function ymdInTz(iso: string, tz: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(iso))
+}
+
+/** Hora local del negocio en formato 24 h (HH:MM) */
+export function hhmmInTz(iso: string, tz: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: tz,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(iso))
+}
+
+/** Inicio y fin (ISO) de un día local del negocio */
+export function dayRangeIso(ymd: string, tz: string): [string, string] {
+  return [zonedToIso(ymd, '00:00', tz), zonedToIso(addDays(ymd, 1), '00:00', tz)]
+}

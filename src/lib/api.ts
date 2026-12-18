@@ -38,7 +38,7 @@ export function getErrorCode(e: unknown): string | null {
   return Object.keys(ERROR_MESSAGES).find((code) => message.includes(code)) ?? null
 }
 
-function check<T>(res: { data: T | null; error: { message: string } | null }): T {
+export function check<T>(res: { data: unknown; error: { message: string } | null }): T {
   if (res.error) throw res.error
   return res.data as T
 }

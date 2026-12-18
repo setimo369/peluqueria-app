@@ -1,0 +1,67 @@
+import { useState, type FormEvent } from 'react'
+import { Navigate } from 'react-router-dom'
+import { brand } from '../brand.config'
+import { useAuth } from './AuthContext'
+import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui'
+
+export default function AdminLogin() {
+  const { state, signIn, signOut } = useAuth()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  if (state === 'admin') return <Navigate to="/admin" replace />
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    const err = await signIn(email.trim(), password)
+    if (err) setError(err)
+    setBusy(false)
+  }
+
+  return (
+    <main className="mx-auto max-w-sm px-4 py-16">
+      <h1 className="mb-1 text-center text-3xl font-bold text-primary">{brand.name}</h1>
+      <p className="mb-8 text-center text-muted">Acceso administrador</p>
+
+      {state === 'notadmin' ? (
+        <div>
+          <Notice kind="error">Tu usuario no tiene permisos de administrador en este negocio.</Notice>
+          <button type="button" onClick={() => void signOut()} className={`${btnGhost} w-full`}>
+            Salir
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-4">
+          {error && <Notice kind="error">{error}</Notice>}
+          <Field label="Correo">
+            <input
+              className={inputCls}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+              required
+            />
+          </Field>
+          <Field label="Contraseña">
+            <input
+              className={inputCls}
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </Field>
+          <button type="submit" disabled={busy} className={`${btnPrimary} w-full py-3`}>
+            {busy ? 'Entrando…' : 'Entrar'}
+          </button>
+        </form>
+      )}
+    </main>
+  )
+}

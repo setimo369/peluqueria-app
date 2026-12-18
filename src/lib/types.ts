@@ -90,3 +90,50 @@ export interface BookingInput {
   notes?: string
   staffId?: string | null
 }
+
+// ---------- Panel administrativo ----------
+export interface AdminAppointment {
+  id: string
+  client_id: string
+  staff_id: string
+  service_id: string
+  starts_at: string
+  ends_at: string
+  status: AppointmentStatus
+  price: number
+  notes: string | null
+  created_at: string
+  clients: { full_name: string; phone: string; email: string | null } | null
+  services: { name: string } | null
+  staff: { name: string } | null
+}
+
+export interface Client {
+  id: string
+  full_name: string
+  phone: string
+  email: string | null
+  notes: string | null
+  created_at: string
+}
+
+export interface ClientRow extends Client {
+  appointments: { count: number }[]
+}
+
+export interface ClientAppointment {
+  id: string
+  starts_at: string
+  status: AppointmentStatus
+  price: number
+  services: { name: string } | null
+  staff: { name: string } | null
+}
+
+export interface BlockedSlot {
+  id: string
+  staff_id: string | null
+  starts_at: string
+  ends_at: string
+  reason: string | null
+}

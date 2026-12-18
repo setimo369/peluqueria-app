@@ -1,4 +1,13 @@
 import { Route, Routes } from 'react-router-dom'
+import AdminAppointments from './admin/AdminAppointments'
+import AdminClients from './admin/AdminClients'
+import AdminGuard from './admin/AdminGuard'
+import AdminHours from './admin/AdminHours'
+import AdminLogin from './admin/AdminLogin'
+import AdminServices from './admin/AdminServices'
+import AdminSettings from './admin/AdminSettings'
+import AdminStaff from './admin/AdminStaff'
+import { AdminRoot } from './admin/AuthContext'
 import { BusinessProvider } from './context/BusinessContext'
 import { isSupabaseConfigured } from './lib/supabase'
 import AppointmentPage from './pages/Appointment'
@@ -28,8 +37,17 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/reservar" element={<Book />} />
         <Route path="/cita/:token" element={<AppointmentPage />} />
-        <Route path="/admin/login" element={<Placeholder title="Acceso administrador" step="el paso 4" />} />
-        <Route path="/admin/*" element={<Placeholder title="Panel administrativo" step="el paso 4" />} />
+        <Route path="/admin" element={<AdminRoot />}>
+          <Route path="login" element={<AdminLogin />} />
+          <Route element={<AdminGuard />}>
+            <Route index element={<AdminAppointments />} />
+            <Route path="servicios" element={<AdminServices />} />
+            <Route path="equipo" element={<AdminStaff />} />
+            <Route path="horarios" element={<AdminHours />} />
+            <Route path="clientes" element={<AdminClients />} />
+            <Route path="ajustes" element={<AdminSettings />} />
+          </Route>
+        </Route>
         <Route path="*" element={<Placeholder title="Página no encontrada" step="ninguna parte" />} />
       </Routes>
     </BusinessProvider>
