@@ -39,9 +39,14 @@ export default function AdminLayout() {
   const tzRef = useRef(settings?.timezone ?? 'America/La_Paz')
   tzRef.current = settings?.timezone ?? 'America/La_Paz'
 
-  const shareText = encodeURIComponent(
-    `¡Hola! Te comparto la app de ${brand.name} para que reserves tu corte fácil sin esperar 💈\nEntra aquí y toca "Instalar app": https://barberianemo.vercel.app`,
-  )
+  const whatsappShareUrl = (() => {
+    const url = new URL('https://whatsapp.com')
+    url.searchParams.set(
+      'text',
+      `¡Hola! Te comparto la app de ${brand.name} para que reserves tu corte fácil sin esperar 💈\nEntra aquí y toca "Instalar app": ${window.location.origin}`,
+    )
+    return url.toString()
+  })()
 
   const notifyNew = useCallback((a: AdminAppointment) => {
     const tz = tzRef.current
@@ -60,7 +65,6 @@ export default function AdminLayout() {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== a.id)), 10000)
   }, [])
 
-  // Tiempo real: cualquier cambio en las citas refresca las pantallas; las nuevas reservas avisan
   useEffect(() => {
     const channel = supabase
       .channel('admin-appointments')
@@ -99,7 +103,7 @@ export default function AdminLayout() {
           </Link>
           <div className="flex items-center gap-3 text-sm">
             <a
-              href={'https://wa.me' + shareText}
+              href={whatsappShareUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border border-primary bg-primary/10 px-3 py-1 font-semibold text-primary hover:bg-primary hover:text-primary-ink"
