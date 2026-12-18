@@ -6,7 +6,7 @@
 import type { ThemeName } from './themes'
 
 export const brand = {
-  name: 'Barbería Demo',
+  name: 'Barbería Nemo',
   tagline: 'Estilo y precisión en cada corte',
   about: 'Más de 10 años cuidando tu imagen. Reserva en segundos y llega sin esperas.',
   theme: 'barberia' as ThemeName, // 'barberia' | 'salon' | 'peluqueria'
