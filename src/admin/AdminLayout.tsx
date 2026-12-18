@@ -99,7 +99,7 @@ export default function AdminLayout() {
           </Link>
           <div className="flex items-center gap-3 text-sm">
             <a
-              href={`https://wa.me{shareText}`}
+              href={`https://wa.me/?text={shareText}`}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border border-primary bg-primary/10 px-3 py-1 font-semibold text-primary hover:bg-primary hover:text-primary-ink"
