@@ -95,11 +95,11 @@ export default function AdminLayout() {
       <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <Link to="/admin" className="font-display text-lg font-bold text-primary">
-            {brand.name} Â· Admin
+            {brand.name} · Admin
           </Link>
           <div className="flex items-center gap-3 text-sm">
             <a
-              href={'https://wa.me' + shareText}
+              href={'https://wa.me'/?text= + shareText}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border border-primary bg-primary/10 px-3 py-1 font-semibold text-primary hover:bg-primary hover:text-primary-ink"
