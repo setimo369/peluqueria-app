@@ -40,12 +40,12 @@ export default function AdminLayout() {
   tzRef.current = settings?.timezone ?? 'America/La_Paz'
 
   const shareText = encodeURIComponent(
-    `Â¡Hola! Te comparto la app de ${brand.name} para que reserves tu corte fÃ¡cil sin esperar ðŸ’ˆ\nEntra aquÃ­ y toca "Instalar app": https://barberianemo.vercel.app`,
+    `¡Hola! Te comparto la app de ${brand.name} para que reserves tu corte fácil sin esperar 💈\nEntra aquí y toca "Instalar app": https://barberianemo.vercel.app`,
   )
 
   const notifyNew = useCallback((a: AdminAppointment) => {
     const tz = tzRef.current
-    const text = `${a.clients?.full_name ?? 'Cliente'} Â· ${a.services?.name ?? 'Servicio'} Â· ${capitalize(
+    const text = `${a.clients?.full_name ?? 'Cliente'} · ${a.services?.name ?? 'Servicio'} · ${capitalize(
       formatDate(a.starts_at, tz, brand.locale),
     )} ${formatTime(a.starts_at, tz, brand.locale)}`
     setToasts((t) => [{ id: a.id, text, ymd: ymdInTz(a.starts_at, tz) }, ...t].slice(0, 4))
@@ -54,7 +54,7 @@ export default function AdminLayout() {
       try {
         new Notification('Nueva reserva', { body: text, icon: '/icons/icon-192.png' })
       } catch {
-        // algunos navegadores mÃ³viles no permiten Notification() directo
+        // algunos navegadores móviles no permiten Notification() directo
       }
     }
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== a.id)), 10000)
@@ -168,4 +168,3 @@ export default function AdminLayout() {
     </div>
   )
 }
-
