@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { brand } from '../brand.config'
+import InstallButton from '../components/InstallButton'
 import { useAuth } from './AuthContext'
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui'
 
@@ -62,6 +63,13 @@ export default function AdminLogin() {
           </button>
         </form>
       )}
+
+      <div className="mt-8 border-t border-line pt-6 text-center">
+        <p className="mb-3 text-sm text-muted">
+          Instala el panel en tu celular o computador para entrar con un toque.
+        </p>
+        <InstallButton label="Instalar panel" appName={`${brand.name} Admin`} className="w-full" />
+      </div>
     </main>
   )
 }

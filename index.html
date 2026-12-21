@@ -14,6 +14,20 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Va al final de la página porque el enlace al manifiesto se agrega al final del <head>.
+      // Si se abre el panel (/admin), lo que se instala es la app del administrador:
+      // con su propio nombre, ícono y página de inicio (/admin).
+      ;(function () {
+        if (!/^\/admin(\/|$)/.test(location.pathname)) return
+        var manifest = document.querySelector('link[rel="manifest"]')
+        if (manifest) manifest.setAttribute('href', '/admin.webmanifest')
+        var touch = document.querySelector('link[rel="apple-touch-icon"]')
+        if (touch) touch.setAttribute('href', '/icons/admin-apple-touch-icon.png')
+        var title = document.querySelector('meta[name="apple-mobile-web-app-title"]')
+        if (title) title.setAttribute('content', title.getAttribute('content') + ' Admin')
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

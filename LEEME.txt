@@ -1,0 +1,16 @@
+Cambios del panel instalable. Descomprime este zip en la carpeta raíz de tu proyecto
+(donde está package.json) y acepta reemplazar los archivos.
+
+Archivos (todos completos):
+  index.html
+  scripts/generate-icons.ts
+  src/pages/Home.tsx
+  src/admin/AdminLogin.tsx
+  src/admin/AdminLayout.tsx          (conserva tu botón "Enviar app por WhatsApp")
+  src/components/InstallButton.tsx
+  src/admin/AdminAppointments.tsx    (recordatorios por WhatsApp, del paso 5)
+  src/admin/adminApi.ts              (idem)
+  src/lib/types.ts                   (idem)
+
+No se toca src/brand.config.ts, así que se mantiene "Barbería Nemo".
+Luego: npm run build para comprobar, y Commit + Push en GitHub Desktop.

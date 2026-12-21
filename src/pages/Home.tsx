@@ -122,6 +122,12 @@ export default function Home() {
         )}
 
         <ContactSection />
+
+        <footer className="mt-12 text-center">
+          <Link to="/admin" className="text-xs text-muted underline">
+            Acceso administrador
+          </Link>
+        </footer>
       </main>
 
       <WhatsAppFab />

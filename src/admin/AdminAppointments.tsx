@@ -24,13 +24,15 @@ import {
   createAppointment,
   listAppointmentsBetween,
   listPendingAppointments,
+  listUpcomingActive,
+  markReminderSent,
   moveAppointment,
   setAppointmentStatus,
 } from './adminApi'
 import { useAdminVersion } from './AdminVersion'
 import { btnDanger, btnGhost, btnPrimary, Field, inputCls, Modal, Notice } from './ui'
 
-type View = 'day' | 'pending'
+type View = 'day' | 'pending' | 'reminders'
 type Filter = 'all' | AppointmentStatus
 
 const FILTERS: { key: Filter; label: string }[] = [
@@ -237,6 +239,7 @@ function AppointmentCard({
   showDate,
   onStatus,
   onMove,
+  onReminded,
 }: {
   a: AdminAppointment
   tz: string
@@ -245,11 +248,14 @@ function AppointmentCard({
   showDate: boolean
   onStatus: (id: string, status: AppointmentStatus, confirmText?: string) => void
   onMove: (a: AdminAppointment) => void
+  onReminded: (id: string) => void
 }) {
   const time = `${formatTime(a.starts_at, tz, brand.locale)} – ${formatTime(a.ends_at, tz, brand.locale)}`
   const dateLabel = capitalize(formatDate(a.starts_at, tz, brand.locale))
   const phone = a.clients?.phone ?? ''
   const dim = a.status === 'cancelled' || a.status === 'no_show'
+  const canRemind = (a.status === 'pending' || a.status === 'confirmed') && Date.parse(a.ends_at) > Date.now()
+  const reminderText = `Hola ${a.clients?.full_name ?? ''}, te recordamos tu cita de ${a.services?.name ?? ''} el ${dateLabel} a las ${formatTime(a.starts_at, tz, brand.locale)} en ${brand.name}. Si no puedes asistir, cancela o cambia tu cita aquí: ${window.location.origin}/cita/${a.manage_token}`
 
   return (
     <li className={`rounded-brand border border-line bg-surface p-4 ${dim ? 'opacity-60' : ''}`}>
@@ -316,13 +322,18 @@ function AppointmentCard({
           <a
             href={whatsappLink(
               phone,
-              `Hola ${a.clients?.full_name ?? ''}, te escribimos de ${brand.name} sobre tu cita de ${a.services?.name ?? ''} el ${dateLabel} a las ${formatTime(a.starts_at, tz, brand.locale)}.`,
+              canRemind
+                ? reminderText
+                : `Hola ${a.clients?.full_name ?? ''}, te escribimos de ${brand.name} sobre tu cita de ${a.services?.name ?? ''} el ${dateLabel} a las ${formatTime(a.starts_at, tz, brand.locale)}.`,
             )}
             target="_blank"
             rel="noreferrer"
-            className="rounded-brand border border-line px-4 py-2 font-semibold"
+            onClick={canRemind ? () => onReminded(a.id) : undefined}
+            className={`rounded-brand border px-4 py-2 font-semibold ${
+              canRemind && !a.reminder_sent_at ? 'border-primary text-primary' : 'border-line'
+            }`}
           >
-            WhatsApp
+            {!canRemind ? 'WhatsApp' : a.reminder_sent_at ? 'Recordado ✓ · reenviar' : 'Recordar por WhatsApp'}
           </a>
         )}
       </div>
@@ -360,7 +371,9 @@ export default function AdminAppointments() {
     const request =
       view === 'pending'
         ? listPendingAppointments()
-        : (() => {
+        : view === 'reminders'
+          ? listUpcomingActive(48)
+          : (() => {
             const [from, to] = dayRangeIso(date, tz)
             return listAppointmentsBetween(from, to)
           })()
@@ -392,6 +405,15 @@ export default function AdminAppointments() {
     }
   }
 
+  async function onReminded(id: string) {
+    try {
+      await markReminderSent(id)
+      setRefresh((r) => r + 1)
+    } catch (e) {
+      setError(adminError(e))
+    }
+  }
+
   const visible = items.filter((i) => filter === 'all' || i.status === filter)
   const active = items.filter((i) => i.status !== 'cancelled' && i.status !== 'no_show')
   const income = active.reduce((sum, i) => sum + Number(i.price), 0)
@@ -402,7 +424,9 @@ export default function AdminAppointments() {
         <h1 className="text-2xl font-bold">
           {view === 'pending'
             ? 'Pendientes de confirmar'
-            : capitalize(formatYmd(date, brand.locale, { weekday: 'long', day: 'numeric', month: 'long' }))}
+            : view === 'reminders'
+              ? 'Recordatorios (próximas 48 h)'
+              : capitalize(formatYmd(date, brand.locale, { weekday: 'long', day: 'numeric', month: 'long' }))}
         </h1>
         <button type="button" className={btnPrimary} onClick={() => setCreating(true)}>
           + Nueva cita
@@ -433,6 +457,13 @@ export default function AdminAppointments() {
         >
           Pendientes
         </button>
+        <button
+          type="button"
+          className={view === 'reminders' ? btnPrimary : btnGhost}
+          onClick={() => setView(view === 'reminders' ? 'day' : 'reminders')}
+        >
+          Recordatorios
+        </button>
       </div>
 
       {view === 'day' && (
@@ -454,6 +485,14 @@ export default function AdminAppointments() {
 
       {error && <Notice kind="error">{error}</Notice>}
 
+      {view === 'reminders' && (
+        <p className="mb-4 text-sm text-muted">
+          Toca «Recordar por WhatsApp»: se abre el chat con el mensaje listo (incluye el enlace para
+          cancelar o cambiar) y la cita queda marcada como recordada. Los clientes con correo reciben
+          el recordatorio automático si activaste el envío de correos.
+        </p>
+      )}
+
       {view === 'day' && items.length > 0 && (
         <p className="mb-4 text-sm text-muted">
           {active.length} {active.length === 1 ? 'cita activa' : 'citas activas'} · Ingreso estimado:{' '}
@@ -464,7 +503,11 @@ export default function AdminAppointments() {
       {loading && items.length === 0 && <p className="text-muted">Cargando…</p>}
       {!loading && visible.length === 0 && (
         <p className="rounded-brand border border-dashed border-line p-8 text-center text-muted">
-          {view === 'pending' ? 'No hay reservas pendientes.' : 'No hay citas para este día.'}
+          {view === 'pending'
+            ? 'No hay reservas pendientes.'
+            : view === 'reminders'
+              ? 'No hay citas en las próximas 48 horas.'
+              : 'No hay citas para este día.'}
         </p>
       )}
 
@@ -476,9 +519,10 @@ export default function AdminAppointments() {
             tz={tz}
             symbol={symbol}
             multi={multi}
-            showDate={view === 'pending'}
+            showDate={view !== 'day'}
             onStatus={changeStatus}
             onMove={setMoving}
+            onReminded={(id) => void onReminded(id)}
           />
         ))}
       </ul>

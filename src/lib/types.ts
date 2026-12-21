@@ -102,6 +102,8 @@ export interface AdminAppointment {
   status: AppointmentStatus
   price: number
   notes: string | null
+  manage_token: string
+  reminder_sent_at: string | null
   created_at: string
   clients: { full_name: string; phone: string; email: string | null } | null
   services: { name: string } | null

@@ -53,6 +53,26 @@ export async function listPendingAppointments() {
   )
 }
 
+/** Citas activas que empiezan dentro de las próximas N horas (cola de recordatorios) */
+export async function listUpcomingActive(hours: number) {
+  const now = Date.now()
+  return check<AdminAppointment[]>(
+    await supabase
+      .from('appointments')
+      .select(APPT_SELECT)
+      .in('status', ['pending', 'confirmed'])
+      .gt('starts_at', new Date(now).toISOString())
+      .lte('starts_at', new Date(now + hours * 3_600_000).toISOString())
+      .order('starts_at'),
+  )
+}
+
+export async function markReminderSent(id: string) {
+  check(
+    await supabase.from('appointments').update({ reminder_sent_at: new Date().toISOString() }).eq('id', id),
+  )
+}
+
 export async function getAppointment(id: string) {
   return check<AdminAppointment>(
     await supabase.from('appointments').select(APPT_SELECT).eq('id', id).single(),

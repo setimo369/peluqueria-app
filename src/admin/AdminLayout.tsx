@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { brand } from '../brand.config'
+import InstallButton from '../components/InstallButton'
 import { useBusiness } from '../context/BusinessContext'
 import { supabase } from '../lib/supabase'
 import { capitalize, formatDate, formatTime, ymdInTz } from '../lib/time'
@@ -101,7 +102,7 @@ export default function AdminLayout() {
           <Link to="/admin" className="font-display text-lg font-bold text-primary">
             {brand.name} · Admin
           </Link>
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm">
             <a
               href={whatsappShareUrl}
               target="_blank"
@@ -110,6 +111,8 @@ export default function AdminLayout() {
             >
               Enviar app por WhatsApp
             </a>
+
+            <InstallButton compact label="Instalar panel" appName={`${brand.name} Admin`} />
 
             {perm === 'default' && (
               <button type="button" onClick={() => void enableNotifications()} className="text-primary underline">

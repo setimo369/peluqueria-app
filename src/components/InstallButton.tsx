@@ -21,7 +21,15 @@ const STEPS: Record<Platform, string[]> = {
   ],
 }
 
-function InstallHelp({ platform, onClose }: { platform: Platform; onClose: () => void }) {
+function InstallHelp({
+  platform,
+  appName,
+  onClose,
+}: {
+  platform: Platform
+  appName: string
+  onClose: () => void
+}) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
@@ -34,7 +42,7 @@ function InstallHelp({ platform, onClose }: { platform: Platform; onClose: () =>
         className="w-full max-w-md rounded-brand border border-line bg-surface p-6 text-left"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-xl font-bold text-primary">Instalar {brand.name}</h2>
+        <h2 className="text-xl font-bold text-primary">Instalar {appName}</h2>
         <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm">
           {STEPS[platform].map((step) => (
             <li key={step}>{step}</li>
@@ -52,7 +60,22 @@ function InstallHelp({ platform, onClose }: { platform: Platform; onClose: () =>
   )
 }
 
-export default function InstallButton({ className = '' }: { className?: string }) {
+interface Props {
+  className?: string
+  /** Texto del botón */
+  label?: string
+  /** Nombre de la app que se muestra en las instrucciones */
+  appName?: string
+  /** Estilo de enlace pequeño (para encabezados) en vez de botón grande */
+  compact?: boolean
+}
+
+export default function InstallButton({
+  className = '',
+  label = 'Instalar app',
+  appName = brand.name,
+  compact = false,
+}: Props) {
   const { installed, canPrompt, platform, install } = useInstall()
   const [helpOpen, setHelpOpen] = useState(false)
 
@@ -71,11 +94,15 @@ export default function InstallButton({ className = '' }: { className?: string }
       <button
         type="button"
         onClick={handleClick}
-        className={`rounded-brand border border-primary px-6 py-3 font-semibold text-primary ${className}`}
+        className={
+          compact
+            ? `text-primary underline ${className}`
+            : `rounded-brand border border-primary px-6 py-3 font-semibold text-primary ${className}`
+        }
       >
-        Instalar app
+        {label}
       </button>
-      {helpOpen && <InstallHelp platform={platform} onClose={() => setHelpOpen(false)} />}
+      {helpOpen && <InstallHelp platform={platform} appName={appName} onClose={() => setHelpOpen(false)} />}
     </>
   )
 }
