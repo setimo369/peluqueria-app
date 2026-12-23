@@ -1,8 +1,8 @@
 {
   "id": "/admin",
-  "name": "Barbería Nemo Admin",
-  "short_name": "Nemo Admin",
-  "description": "Panel administrativo de Barbería Nemo",
+  "name": "Barbería Sr. Corte Admin",
+  "short_name": "Corte Admin",
+  "description": "Panel administrativo de Barbería Sr. Corte",
   "lang": "es",
   "start_url": "/admin",
   "scope": "/admin",
