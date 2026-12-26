@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { brand } from '../brand.config'
 import ContactSection from '../components/ContactSection'
@@ -19,6 +19,18 @@ function Photo({ url, name, className }: { url: string | null; name: string; cla
     >
       {name.charAt(0).toUpperCase()}
     </div>
+  )
+}
+
+function slugify(text: string): string {
+  return (
+    'sec-' +
+    text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '')
   )
 }
 
@@ -51,6 +63,48 @@ export default function Home() {
     return map
   }, [services, staffServices])
 
+  const hasTeam = Boolean(settings?.multi_staff && staff.length > 0)
+  const hasLocation = Boolean(
+    settings && (settings.address || (settings.latitude !== null && settings.longitude !== null)),
+  )
+
+  const navItems = useMemo(() => {
+    const items = groups.map(([cat]) => ({ id: slugify(cat), label: cat }))
+    if (hasTeam) items.push({ id: 'sec-equipo', label: 'Equipo' })
+    if (hasLocation) items.push({ id: 'sec-ubicacion', label: 'Ubicación' })
+    return items
+  }, [groups, hasTeam, hasLocation])
+
+  const [activeId, setActiveId] = useState<string>('')
+
+  useEffect(() => {
+    if (navItems.length === 0) return
+    if (!activeId) setActiveId(navItems[0].id)
+
+    function onScroll() {
+      const offset = 130
+      let current = navItems[0].id
+      for (const item of navItems) {
+        const el = document.getElementById(item.id)
+        if (el && el.getBoundingClientRect().top <= offset) {
+          current = item.id
+        }
+      }
+      setActiveId(current)
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [navItems, activeId])
+
+  function jumpTo(id: string) {
+    setActiveId(id)
+    const el = document.getElementById(id)
+    if (!el) return
+    const y = el.getBoundingClientRect().top + window.scrollY - 68
+    window.scrollTo({ top: y, behavior: 'smooth' })
+  }
+
   return (
     <div className="min-h-screen pb-24">
       <header
@@ -65,7 +119,7 @@ export default function Home() {
             : undefined
         }
       >
-                <div className="mx-auto max-w-5xl landscape:flex landscape:items-center landscape:justify-between landscape:text-left">
+        <div className="mx-auto max-w-5xl landscape:flex landscape:items-center landscape:justify-between landscape:text-left">
           <div className="flex flex-col items-center gap-3 landscape:flex-row landscape:gap-4 sm:flex-row sm:gap-4">
             {brand.logoUrl && (
               <img
@@ -91,6 +145,34 @@ export default function Home() {
         </div>
       </header>
 
+      {/* Menú fijo de píldoras por categoría */}
+      {navItems.length > 0 && (
+        <nav
+          aria-label="Secciones del catálogo"
+          className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur"
+        >
+          <div className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 py-2.5">
+            {navItems.map((item) => {
+              const isActive = activeId === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => jumpTo(item.id)}
+                  className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? 'border-primary bg-primary text-primary-ink'
+                      : 'border-line bg-surface text-ink hover:border-primary/60'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
+          </div>
+        </nav>
+      )}
+
       <main className="mx-auto max-w-5xl px-4 py-6">
         {loading && <p className="text-center text-muted">Cargando…</p>}
         {error && <p className="text-center text-red-500">{error}</p>}
@@ -100,7 +182,7 @@ export default function Home() {
         {brand.about && <p className="mb-8 text-center text-muted">{brand.about}</p>}
 
         {groups.map(([category, list]) => (
-          <section key={category} className="mb-10">
+          <section key={category} id={slugify(category)} className="mb-10 scroll-mt-20">
             <div className="mb-3 flex items-center justify-between border-b border-line pb-2">
               <h2 className="text-xl font-bold">{category}</h2>
               <span className="text-xs text-muted">{list.length} opciones</span>
@@ -112,11 +194,11 @@ export default function Home() {
                   className="flex flex-col overflow-hidden rounded-brand border border-line bg-surface"
                 >
                   <Photo url={s.photo_url} name={s.name} className="aspect-square w-full object-top" />
-                  <div className="flex flex-1 flex-col justify-between p-3.5">
+                  <div className="flex flex-1 flex-col justify-between p-3">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <p className="font-semibold leading-snug">{s.name}</p>
-                        <p className="whitespace-nowrap font-semibold text-primary">
+                        <p className="text-sm font-semibold leading-snug">{s.name}</p>
+                        <p className="whitespace-nowrap text-sm font-semibold text-primary">
                           {formatMoney(s.price, symbol, brand.locale)}
                         </p>
                       </div>
@@ -127,7 +209,7 @@ export default function Home() {
                     </div>
                     <Link
                       to={`/reservar?servicio=${s.id}`}
-                      className="mt-3 block rounded-brand bg-primary px-3 py-2 text-center text-sm font-semibold text-primary-ink"
+                      className="mt-3 block rounded-brand bg-primary px-3 py-1.5 text-center text-xs font-semibold text-primary-ink"
                     >
                       Reservar
                     </Link>
@@ -138,12 +220,12 @@ export default function Home() {
           </section>
         ))}
 
-        {settings?.multi_staff && staff.length > 0 && (
-          <section className="mb-10">
+        {hasTeam && (
+          <section id="sec-equipo" className="mb-10 scroll-mt-20">
             <div className="mb-4 border-b border-line pb-2">
               <h2 className="text-xl font-bold">Nuestro equipo</h2>
             </div>
-            <ul className="grid grid-cols-1 gap-4 landscape:grid-cols-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 landscape:grid-cols-4 sm:grid-cols-3 lg:grid-cols-4">
               {staff.map((m) => {
                 const offered = servicesByStaff.get(m.id) ?? []
                 return (
@@ -151,7 +233,7 @@ export default function Home() {
                     key={m.id}
                     className="flex flex-col items-center rounded-brand border border-line bg-surface p-4 text-center"
                   >
-                    <Photo url={m.photo_url} name={m.name} className="h-24 w-24 rounded-full" />
+                    <Photo url={m.photo_url} name={m.name} className="h-20 w-20 rounded-full" />
                     <p className="mt-2 font-semibold">{m.name}</p>
                     {m.bio && <p className="mt-0.5 text-xs text-muted">{m.bio}</p>}
                     {offered.length > 0 && (
@@ -173,7 +255,9 @@ export default function Home() {
           </section>
         )}
 
-        <ContactSection />
+        <div id="sec-ubicacion" className="scroll-mt-20">
+          <ContactSection />
+        </div>
 
         <footer className="mt-12 text-center">
           <Link to="/admin" className="text-xs text-muted underline">
