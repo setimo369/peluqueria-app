@@ -63,7 +63,7 @@ export default function ContactSection() {
             <div className="mb-3 overflow-hidden rounded-brand border border-line bg-surface">
               <iframe
                 title="Ubicación en el mapa"
-                src={`https://google.com{embedQuery}&hl=es&z=16&output=embed`}
+                src={`https://https://google.com/maps?q=${embedQuery}&hl=es&z=16&output=embed`}
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
                 className="block h-56 w-full border-0"
@@ -114,4 +114,5 @@ export default function ContactSection() {
     </section>
   )
 }
+
 
