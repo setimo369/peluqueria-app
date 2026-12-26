@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+﻿import { useMemo } from 'react'
 import { brand } from '../brand.config'
 import { useBusiness } from '../context/BusinessContext'
 import { buildSchedule, WEEKDAY_NAMES } from '../lib/schedule'
@@ -114,3 +114,4 @@ export default function ContactSection() {
     </section>
   )
 }
+
