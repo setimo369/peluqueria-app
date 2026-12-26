@@ -110,7 +110,7 @@ export default function Home() {
                   key={s.id}
                   className="flex flex-col overflow-hidden rounded-brand border border-line bg-surface"
                 >
-                  <Photo url={s.photo_url} name={s.name} className="h-44 landscape:h-36 w-full" />
+                  <Photo url={s.photo_url} name={s.name} className="aspect-square w-full object-top" />
                   <div className="flex flex-1 flex-col justify-between p-3.5">
                     <div>
                       <div className="flex items-start justify-between gap-2">
