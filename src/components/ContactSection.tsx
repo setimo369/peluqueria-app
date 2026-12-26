@@ -7,16 +7,34 @@ import { whatsappLink } from '../lib/time'
 export default function ContactSection() {
   const { settings, hours } = useBusiness()
   const schedule = useMemo(() => buildSchedule(hours), [hours])
+
   if (!settings) return null
 
   const { latitude, longitude, address, whatsapp } = settings
-  const hasCoords = latitude !== null && longitude !== null
+  const businessName = settings.business_name || brand.name
+
+  const lat = Number(latitude)
+  const lon = Number(longitude)
+  const hasCoords =
+    latitude !== null &&
+    longitude !== null &&
+    !Number.isNaN(lat) &&
+    !Number.isNaN(lon) &&
+    lat !== 0 &&
+    lon !== 0
+
+  const embedQuery = hasCoords
+    ? `${lat},${lon}`
+    : address
+      ? encodeURIComponent(address)
+      : null
+
   const directionsUrl =
     settings.maps_url ||
     (hasCoords
-      ? `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`
+      ? `https://google.com{lat},${lon}`
       : address
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+        ? `https://google.com{encodeURIComponent(address)}`
         : null)
 
   const socials = Object.entries(brand.social).filter(([, url]) => url)
@@ -41,13 +59,16 @@ export default function ContactSection() {
         <div>
           <h2 className="mb-3 text-xl font-bold">Dónde estamos</h2>
           {address && <p className="mb-3 text-muted">{address}</p>}
-          {hasCoords && (
-            <iframe
-              title="Ubicación en el mapa"
-              loading="lazy"
-              src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=16&output=embed`}
-              className="mb-3 h-56 w-full rounded-brand border border-line"
-            />
+          {embedQuery && (
+            <div className="mb-3 overflow-hidden rounded-brand border border-line bg-surface">
+              <iframe
+                title="Ubicación en el mapa"
+                src={`https://google.com{embedQuery}&hl=es&z=16&output=embed`}
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="block h-56 w-full border-0"
+              />
+            </div>
           )}
           {directionsUrl && (
             <a
@@ -68,7 +89,7 @@ export default function ContactSection() {
           <div className="flex flex-wrap gap-3">
             {whatsapp && (
               <a
-                href={whatsappLink(whatsapp, `Hola ${brand.name}, quisiera hacer una consulta.`)}
+                href={whatsappLink(whatsapp, `Hola ${businessName}, quisiera hacer una consulta.`)}
                 target="_blank"
                 rel="noreferrer"
                 className="rounded-brand bg-[#25D366] px-4 py-2 font-semibold text-white"

@@ -263,31 +263,7 @@ export default function Book() {
         </p>
       )}
 
-            {step !== 'service' && service && (
-        <div className="mb-5 flex items-center gap-4 rounded-brand border border-primary/40 bg-surface p-3">
-          {service.photo_url ? (
-            <img
-              src={service.photo_url}
-              alt={service.name}
-              className="h-20 w-20 shrink-0 rounded-brand object-cover"
-            />
-          ) : (
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-brand bg-primary/10 font-display text-2xl text-primary">
-              {service.name.charAt(0).toUpperCase()}
-            </div>
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-ink">{service.name}</p>
-            <p className="text-sm font-semibold text-primary">
-              {formatMoney(service.price, symbol, brand.locale)} Â· {service.duration_min} min
-            </p>
-            {service.description && (
-              <p className="mt-0.5 line-clamp-2 text-xs text-muted">{service.description}</p>
-            )}
-          </div>
-        </div>
-      )}
-
+      {step !== 'service' && service && (() => { const selectedStaff = staff.find((s) => s.id === staffId); const numMatch = service.name.match(/^(#?\d+)/); const badgeText = numMatch ? (numMatch[1].startsWith('#') ? numMatch[1] : `#${numMatch[1]}`) : service.category; return (<div className="mx-auto mb-6 max-w-md overflow-hidden rounded-brand border border-line bg-surface shadow-md"><div className="relative">{service.photo_url ? (<img src={service.photo_url} alt={service.name} className="aspect-square max-h-72 w-full object-cover object-top" />) : (<div className="flex h-56 w-full items-center justify-center bg-primary/10 font-display text-5xl text-primary">{service.name.charAt(0).toUpperCase()}</div>)}{badgeText && (<span className="absolute left-3 top-3 rounded-md bg-primary px-2.5 py-1 text-xs font-bold text-primary-ink shadow">{badgeText}</span>)}</div><div className="flex items-end justify-between gap-4 p-4"><div><h2 className="text-xl font-bold text-ink">{service.name}</h2><p className="mt-0.5 text-sm text-muted">{service.duration_min} min{selectedStaff ? ` · ${selectedStaff.name}` : multi ? ' · Cualquier barbero' : ''}</p></div><p className="whitespace-nowrap text-xl font-bold text-primary">{formatMoney(service.price, symbol, brand.locale)}</p></div></div>); })()}
 
       {step === 'service' && (
         <ul className="space-y-3">
@@ -428,3 +404,4 @@ export default function Book() {
     </Layout>
   )
 }
+
