@@ -32,7 +32,7 @@ export default function Book() {
 
   const [step, setStep] = useState<Step>('service')
   const [serviceId, setServiceId] = useState<string | null>(null)
-  const [staffId, setStaffId] = useState<string | null>(null) // null = cualquiera
+  const [staffId, setStaffId] = useState<string | null>(null)
   const [slot, setSlot] = useState<PickedSlot | null>(null)
   const [form, setForm] = useState({ fullName: '', phone: '', email: '', notes: '' })
   const [submitting, setSubmitting] = useState(false)
@@ -44,6 +44,7 @@ export default function Book() {
   const tz = settings?.timezone ?? 'America/La_Paz'
   const symbol = settings?.currency_symbol ?? 'Bs'
   const multi = settings?.multi_staff ?? false
+  const businessName = settings?.business_name || brand.name
 
   const eligibleFor = (id: string): Staff[] => {
     const ids = new Set(staffServices.filter((s) => s.service_id === id).map((s) => s.staff_id))
@@ -59,7 +60,6 @@ export default function Book() {
     [serviceId, multi, staff, staffServices],
   )
 
-  // Si llega desde el catálogo con ?servicio=ID, se salta el primer paso
   useEffect(() => {
     const id = params.get('servicio')
     if (!id || serviceId || !settings || services.length === 0) return
@@ -128,7 +128,6 @@ export default function Book() {
     } catch (err) {
       const message = friendlyError(err)
       if (getErrorCode(err) === 'SLOT_NOT_AVAILABLE') {
-        // Alguien tomó esa hora justo antes: volver a elegir
         setSlot(null)
         setRefreshKey((k) => k + 1)
         setStep('time')
@@ -146,7 +145,7 @@ export default function Book() {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // el navegador no permitió copiar; el enlace sigue visible en "Ver mi cita"
+      // el navegador no permitió copiar
     }
   }
 
@@ -165,7 +164,6 @@ export default function Book() {
     )
   }
 
-  // ---------- Reserva hecha ----------
   if (step === 'done' && result && service) {
     const link = `${window.location.origin}/cita/${result.manage_token}`
     const staffName = staff.find((s) => s.id === result.staff_id)?.name
@@ -178,6 +176,13 @@ export default function Book() {
             : 'El negocio confirmará tu cita pronto. Guarda tu enlace para ver el estado, cancelar o cambiar.'}
         </p>
         <div className="mb-6 rounded-brand border border-line bg-surface p-4">
+          {service.photo_url && (
+            <img
+              src={service.photo_url}
+              alt={service.name}
+              className="mb-3 h-40 w-full rounded-brand object-cover"
+            />
+          )}
           <Row label="Servicio" value={service.name} />
           {multi && staffName && <Row label="Profesional" value={staffName} />}
           <Row label="Fecha" value={capitalize(formatDate(result.starts_at, tz, brand.locale))} />
@@ -196,7 +201,7 @@ export default function Book() {
             onClick={() =>
               downloadIcs({
                 uid: result.appointment_id,
-                title: `${service.name} - ${brand.name}`,
+                title: `${service.name} - ${businessName}`,
                 description: `Administra tu cita: ${link}`,
                 location: settings.address ?? undefined,
                 startsAt: result.starts_at,
@@ -263,152 +268,16 @@ export default function Book() {
         </p>
       )}
 
+      {/* Tarjeta visual fija del corte/servicio elegido al elegir día, hora y datos */}
       {step !== 'service' && service && (
-        <p className="mb-4 rounded-brand border border-line bg-surface px-4 py-2 text-sm">
-          <span className="font-semibold">{service.name}</span>
-          <span className="text-muted">
-            {' '}
-            · {service.duration_min} min · {formatMoney(service.price, symbol, brand.locale)}
-          </span>
-        </p>
-      )}
-
-      {step === 'service' && (
-        <ul className="space-y-3">
-          {services.map((s) => (
-            <li key={s.id}>
-              <button
-                type="button"
-                onClick={() => chooseService(s.id)}
-                className="flex w-full items-center justify-between gap-3 rounded-brand border border-line bg-surface p-4 text-left hover:border-primary"
-              >
-                <div>
-                  <p className="font-semibold">{s.name}</p>
-                  <p className="text-sm text-muted">{s.duration_min} min</p>
-                </div>
-                <p className="font-semibold text-primary">
-                  {formatMoney(s.price, symbol, brand.locale)}
-                </p>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {step === 'staff' && serviceId && (
-        <ul className="space-y-3">
-          <li>
-            <button
-              type="button"
-              onClick={() => chooseStaff(null)}
-              className="w-full rounded-brand border border-line bg-surface p-4 text-left hover:border-primary"
-            >
-              <p className="font-semibold">Cualquier profesional</p>
-              <p className="text-sm text-muted">Te asignamos al primero disponible</p>
-            </button>
-          </li>
-          {eligibleFor(serviceId).map((m) => (
-            <li key={m.id}>
-              <button
-                type="button"
-                onClick={() => chooseStaff(m.id)}
-                className="flex w-full items-center gap-4 rounded-brand border border-line bg-surface p-4 text-left hover:border-primary"
-              >
-                {m.photo_url ? (
-                  <img src={m.photo_url} alt={m.name} className="h-12 w-12 rounded-full object-cover" />
-                ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 font-display text-xl text-primary">
-                    {m.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
-                <div>
-                  <p className="font-semibold">{m.name}</p>
-                  {m.bio && <p className="text-sm text-muted">{m.bio}</p>}
-                </div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {step === 'time' && serviceId && (
-        <SlotPicker
-          serviceId={serviceId}
-          staffId={staffId}
-          selectedIso={slot?.iso ?? null}
-          refreshKey={refreshKey}
-          onSelect={chooseSlot}
-        />
-      )}
-
-      {step === 'details' && service && slot && (
-        <form onSubmit={submit} className="space-y-4">
-          <div className="rounded-brand border border-line bg-surface p-4">
-            <Row label="Fecha" value={capitalize(formatDate(slot.iso, tz, brand.locale))} />
-            <Row label="Hora" value={formatTime(slot.iso, tz, brand.locale)} />
-            {multi && (
-              <Row
-                label="Profesional"
-                value={staff.find((s) => s.id === staffId)?.name ?? 'Primero disponible'}
-              />
-            )}
-          </div>
-
-          <label className="block">
-            <span className="mb-1 block text-sm font-semibold">Nombre completo *</span>
-            <input
-              className={inputCls}
-              value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-              autoComplete="name"
-              required
+        <div className="mb-5 flex items-center gap-4 rounded-brand border border-primary/40 bg-surface p-3">
+          {service.photo_url ? (
+            <img
+              src={service.photo_url}
+              alt={service.name}
+              className="h-20 w-20 shrink-0 rounded-brand object-cover"
             />
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-sm font-semibold">Teléfono / WhatsApp *</span>
-            <input
-              className={inputCls}
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder="Ej: 70012345"
-              required
-            />
-            <span className="mt-1 block text-xs text-muted">
-              Si no escribes el código de país, usamos +{brand.countryCode}.
-            </span>
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-sm font-semibold">Correo (opcional)</span>
-            <input
-              className={inputCls}
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              autoComplete="email"
-              placeholder="Para enviarte recordatorios"
-            />
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-sm font-semibold">Notas (opcional)</span>
-            <textarea
-              className={inputCls}
-              rows={2}
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-brand bg-primary px-6 py-3 font-semibold text-primary-ink disabled:opacity-60"
-          >
-            {submitting ? 'Reservando…' : 'Confirmar reserva'}
-          </button>
-        </form>
-      )}
-    </Layout>
-  )
-}
+          ) : (
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-brand bg-primary/10 font-display text-2xl text-primary">
+              {service.name.charAt(0).toUpperCase()}
+            </div>
