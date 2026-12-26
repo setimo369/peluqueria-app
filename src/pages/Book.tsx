@@ -263,7 +263,7 @@ export default function Book() {
         </p>
       )}
 
-      {step !== 'service' && service && (() => { const selectedStaff = staff.find((s) => s.id === staffId); const numMatch = service.name.match(/^(#?\d+)/); const badgeText = numMatch ? (numMatch[1].startsWith('#') ? numMatch[1] : `#${numMatch[1]}`) : service.category; return (<div className="mx-auto mb-6 max-w-sm overflow-hidden rounded-brand border border-line bg-surface shadow-md"><div className="relative">{service.photo_url ? (<img src={service.photo_url} alt={service.name} className="aspect-square w-full object-cover object-top" />) : (<div className="flex h-56 w-full items-center justify-center bg-primary/10 font-display text-5xl text-primary">{service.name.charAt(0).toUpperCase()}</div>)}{badgeText && (<span className="absolute left-3 top-3 rounded-md bg-primary px-2.5 py-1 text-xs font-bold text-primary-ink shadow">{badgeText}</span>)}</div><div className="flex items-end justify-between gap-4 p-4"><div><h2 className="text-xl font-bold text-ink">{service.name}</h2><p className="mt-0.5 text-sm text-muted">{service.duration_min} min{selectedStaff ? ` • ${selectedStaff.name}` : multi ? ' • Cualquier barbero' : ''}</p></div><p className="whitespace-nowrap text-xl font-bold text-primary">{formatMoney(service.price, symbol, brand.locale)}</p></div></div>); })()}
+      {step !== 'service' && service && (() => { const selectedStaff = staff.find((s) => s.id === staffId); const numMatch = service.name.match(/^(#?\d+)/); const badgeText = numMatch ? (numMatch[1].startsWith('#') ? numMatch[1] : `#${numMatch[1]}`) : service.category; return (<div className="mx-auto mb-5 max-w-[230px] overflow-hidden rounded-brand border border-line bg-surface shadow-md"><div className="relative">{service.photo_url ? (<img src={service.photo_url} alt={service.name} className="aspect-square w-full object-cover object-top" />) : (<div className="flex h-56 w-full items-center justify-center bg-primary/10 font-display text-5xl text-primary">{service.name.charAt(0).toUpperCase()}</div>)}{badgeText && (<span className="absolute left-3 top-3 rounded-md bg-primary px-2.5 py-1 text-xs font-bold text-primary-ink shadow">{badgeText}</span>)}</div><div className="flex items-end justify-between gap-2 p-3"><div><h2 className="text-base font-bold text-ink leading-tight">{service.name}</h2><p className="mt-0.5 text-xs text-muted">{service.duration_min} min{selectedStaff ? ` • ${selectedStaff.name}` : multi ? ' • Cualquier barbero' : ''}</p></div><p className="whitespace-nowrap text-base font-bold text-primary">{formatMoney(service.price, symbol, brand.locale)}</p></div></div>); })()}
 
       {step === 'service' && (
         <ul className="space-y-3">
@@ -404,5 +404,6 @@ export default function Book() {
     </Layout>
   )
 }
+
 
 
