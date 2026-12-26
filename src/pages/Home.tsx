@@ -1,47 +1,3 @@
-)}
-{service.name}
-{formatMoney(service.price, symbol, brand.locale)} · {service.duration_min} min
-{service.description && (
-{service.description}
-)}
-
-
-)}
-{step === 'service' && (
-{services.map((s) => ())}
-)}
-{step === 'staff' && serviceId && (
-{eligibleFor(serviceId).map((m) => ())}
-)}
-{step === 'time' && serviceId && (
-<SlotPicker
-serviceId={serviceId}
-staffId={staffId}
-selectedIso={slot?.iso ?? null}
-refreshKey={refreshKey}
-onSelect={chooseSlot}
-/>
-)}
-{step === 'details' && service && slot && (
-
-{multi && (
-s.id === staffId)?.name ?? 'Primero disponible'}
-/>
-)}
-{submitting ? 'Reservando…' : 'Confirmar reserva'}
-
-
-)}
-
-)
-}
-
----
-
-### 2. Reemplaza `src/pages/Home.tsx` (Vitrina por filas en horizontal + servicios de cada barbero)
-Copia y pega este archivo completo en **`src/pages/Home.tsx`** (organiza los bloques en filas de 3 o 4 tarjetas al girar el celular en horizontal o en PC, y muestra debajo de cada barbero qué servicios realiza):
-
-```tsx
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { brand } from '../brand.config'
@@ -112,7 +68,11 @@ export default function Home() {
         <div className="mx-auto max-w-5xl landscape:flex landscape:items-center landscape:justify-between landscape:text-left">
           <div>
             {brand.logoUrl ? (
-              <img src={brand.logoUrl} alt={businessName} className="mx-auto h-20 landscape:mx-0 landscape:h-14" />
+              <img
+                src={brand.logoUrl}
+                alt={businessName}
+                className="mx-auto h-20 landscape:mx-0 landscape:h-14"
+              />
             ) : (
               <h1 className="text-3xl font-bold text-primary sm:text-4xl">{businessName}</h1>
             )}
@@ -138,7 +98,6 @@ export default function Home() {
 
         {brand.about && <p className="mb-8 text-center text-muted">{brand.about}</p>}
 
-        {/* Bloques clasificados por categoría: vertical en columna / horizontal en filas de 3-4 */}
         {groups.map(([category, list]) => (
           <section key={category} className="mb-10">
             <div className="mb-3 flex items-center justify-between border-b border-line pb-2">
@@ -160,7 +119,9 @@ export default function Home() {
                           {formatMoney(s.price, symbol, brand.locale)}
                         </p>
                       </div>
-                      {s.description && <p className="mt-1 line-clamp-2 text-xs text-muted">{s.description}</p>}
+                      {s.description && (
+                        <p className="mt-1 line-clamp-2 text-xs text-muted">{s.description}</p>
+                      )}
                       <p className="mt-1 text-xs text-muted">{s.duration_min} min</p>
                     </div>
                     <Link
@@ -176,7 +137,6 @@ export default function Home() {
           </section>
         ))}
 
-        {/* Bloque de Barberos y qué ofrece cada uno */}
         {settings?.multi_staff && staff.length > 0 && (
           <section className="mb-10">
             <div className="mb-4 border-b border-line pb-2">
