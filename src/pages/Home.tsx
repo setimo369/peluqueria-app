@@ -105,7 +105,7 @@ export default function Home() {
               <h2 className="text-xl font-bold">{category}</h2>
               <span className="text-xs text-muted">{list.length} opciones</span>
             </div>
-            <ul className="grid grid-cols-1 gap-4 landscape:grid-cols-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-3 landscape:grid-cols-4 sm:grid-cols-3 lg:grid-cols-5">
               {list.map((s) => (
                 <li
                   key={s.id}
