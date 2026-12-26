@@ -23,18 +23,24 @@ export default function ContactSection() {
     lat !== 0 &&
     lon !== 0
 
-  const embedQuery = hasCoords
-    ? `${lat},${lon}`
-    : address
-      ? encodeURIComponent(address)
-      : null
+  const delta = 0.004
+  const bbox = `${lon - delta},${lat - delta},${lon + delta},${lat + delta}`
+  const mapEmbedUrl = hasCoords
+    ? 'https://' +
+      'www.openstreetmap.org/export/embed.html?bbox=' +
+      encodeURIComponent(bbox) +
+      '&layer=mapnik&marker=' +
+      lat +
+      ',' +
+      lon
+    : null
 
   const directionsUrl =
     settings.maps_url ||
     (hasCoords
-      ? `https://google.com{lat},${lon}`
+      ? 'https://' + 'https://google.com' + lat + ',' + lon
       : address
-        ? `https://google.com{encodeURIComponent(address)}`
+        ? 'https://' + 'https://google.com' + encodeURIComponent(address)
         : null)
 
   const socials = Object.entries(brand.social).filter(([, url]) => url)
@@ -59,13 +65,11 @@ export default function ContactSection() {
         <div>
           <h2 className="mb-3 text-xl font-bold">Dónde estamos</h2>
           {address && <p className="mb-3 text-muted">{address}</p>}
-          {embedQuery && (
+          {mapEmbedUrl && (
             <div className="mb-3 overflow-hidden rounded-brand border border-line bg-surface">
               <iframe
                 title="Ubicación en el mapa"
-                src={`https://google.com/maps?q=${embedQuery}&hl=es&z=16&output=embed`}
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
+                src={mapEmbedUrl}
                 className="block h-56 w-full border-0"
               />
             </div>
@@ -114,6 +118,3 @@ export default function ContactSection() {
     </section>
   )
 }
-
-
-
