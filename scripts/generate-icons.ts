@@ -84,7 +84,7 @@ const adminManifest = {
   start_url: '/admin',
   scope: '/admin',
   display: 'standalone',
-  orientation: 'portrait',
+  orientation: 'any',
   background_color: theme.metaColor,
   theme_color: theme.metaColor,
   icons: [
