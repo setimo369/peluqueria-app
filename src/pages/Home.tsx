@@ -65,18 +65,19 @@ export default function Home() {
             : undefined
         }
       >
-        <div className="mx-auto max-w-5xl landscape:flex landscape:items-center landscape:justify-between landscape:text-left">
-          <div>
-            {brand.logoUrl ? (
+                <div className="mx-auto max-w-5xl landscape:flex landscape:items-center landscape:justify-between landscape:text-left">
+          <div className="flex flex-col items-center gap-3 landscape:flex-row landscape:gap-4 sm:flex-row sm:gap-4">
+            {brand.logoUrl && (
               <img
                 src={brand.logoUrl}
                 alt={businessName}
-                className="mx-auto h-20 landscape:mx-0 landscape:h-14"
+                className="h-24 w-24 shrink-0 rounded-full border-2 border-primary/40 object-cover shadow-md landscape:h-20 landscape:w-20"
               />
-            ) : (
-              <h1 className="text-3xl font-bold text-primary sm:text-4xl">{businessName}</h1>
             )}
-            <p className="mt-1 text-sm text-muted sm:text-base">{brand.tagline}</p>
+            <div>
+              <h1 className="text-3xl font-bold text-primary sm:text-4xl">{businessName}</h1>
+              <p className="mt-1 text-sm text-muted sm:text-base">{brand.tagline}</p>
+            </div>
           </div>
           <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row landscape:mt-0">
             <Link

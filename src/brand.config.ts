@@ -10,7 +10,7 @@ export const brand = {
   tagline: 'Estilo y precisión en cada corte',
   about: 'Más de 10 años cuidando tu imagen. Reserva en segundos y llega sin esperas.',
   theme: 'barberia' as ThemeName, // 'barberia' | 'salon' | 'peluqueria'
-  logoUrl: 'Sr. Corte/logo.png',
+  logoUrl: '/logo.png',
   heroImageUrl: '', // imagen de portada (opcional)
   locale: 'es-BO',
   countryCode: '591', // prefijo que se agrega a teléfonos locales (Bolivia = 591)
