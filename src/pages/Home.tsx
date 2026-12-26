@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { brand } from '../brand.config'
 import ContactSection from '../components/ContactSection'
@@ -31,6 +31,92 @@ function slugify(text: string): string {
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '')
+  )
+}
+
+function CategoryRow({
+  category,
+  list,
+  symbol,
+}: {
+  category: string
+  list: Service[]
+  symbol: string
+}) {
+  const rowRef = useRef<HTMLUListElement>(null)
+
+  function scrollRow(dir: -1 | 1) {
+    const el = rowRef.current
+    if (!el) return
+    el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.75, 220), behavior: 'smooth' })
+  }
+
+  return (
+    <section id={slugify(category)} className="mb-8 scroll-mt-20">
+      <div className="mb-3 flex items-center justify-between border-b border-line pb-2">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-xl font-bold">{category}</h2>
+          <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs text-muted">
+            {list.length}
+          </span>
+        </div>
+        {list.length > 2 && (
+          <div className="flex items-center gap-1.5">
+            <span className="mr-1 text-xs text-muted sm:hidden">Desliza →</span>
+            <button
+              type="button"
+              onClick={() => scrollRow(-1)}
+              aria-label={`Anterior en ${category}`}
+              className="hidden h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-ink hover:border-primary sm:flex"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollRow(1)}
+              aria-label={`Siguiente en ${category}`}
+              className="hidden h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-ink hover:border-primary sm:flex"
+            >
+              ›
+            </button>
+          </div>
+        )}
+      </div>
+
+      <ul
+        ref={rowRef}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 scroll-smooth"
+      >
+        {list.map((s) => (
+          <li
+            key={s.id}
+            className="flex w-[44%] shrink-0 snap-start flex-col overflow-hidden rounded-brand border border-line bg-surface landscape:w-[23%] sm:w-[30%] lg:w-[22%]"
+          >
+            <Photo url={s.photo_url} name={s.name} className="aspect-square w-full object-top" />
+            <div className="flex flex-1 flex-col justify-between p-3">
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-semibold leading-snug">{s.name}</p>
+                  <p className="whitespace-nowrap text-sm font-semibold text-primary">
+                    {formatMoney(s.price, symbol, brand.locale)}
+                  </p>
+                </div>
+                {s.description && (
+                  <p className="mt-1 line-clamp-2 text-xs text-muted">{s.description}</p>
+                )}
+                <p className="mt-1 text-xs text-muted">{s.duration_min} min</p>
+              </div>
+              <Link
+                to={`/reservar?servicio=${s.id}`}
+                className="mt-3 block rounded-brand bg-primary px-3 py-1.5 text-center text-xs font-semibold text-primary-ink"
+              >
+                Reservar
+              </Link>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -145,7 +231,6 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Menú fijo de píldoras por categoría */}
       {navItems.length > 0 && (
         <nav
           aria-label="Secciones del catálogo"
@@ -182,42 +267,7 @@ export default function Home() {
         {brand.about && <p className="mb-8 text-center text-muted">{brand.about}</p>}
 
         {groups.map(([category, list]) => (
-          <section key={category} id={slugify(category)} className="mb-10 scroll-mt-20">
-            <div className="mb-3 flex items-center justify-between border-b border-line pb-2">
-              <h2 className="text-xl font-bold">{category}</h2>
-              <span className="text-xs text-muted">{list.length} opciones</span>
-            </div>
-            <ul className="grid grid-cols-2 gap-3 landscape:grid-cols-4 sm:grid-cols-3 lg:grid-cols-5">
-              {list.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex flex-col overflow-hidden rounded-brand border border-line bg-surface"
-                >
-                  <Photo url={s.photo_url} name={s.name} className="aspect-square w-full object-top" />
-                  <div className="flex flex-1 flex-col justify-between p-3">
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-semibold leading-snug">{s.name}</p>
-                        <p className="whitespace-nowrap text-sm font-semibold text-primary">
-                          {formatMoney(s.price, symbol, brand.locale)}
-                        </p>
-                      </div>
-                      {s.description && (
-                        <p className="mt-1 line-clamp-2 text-xs text-muted">{s.description}</p>
-                      )}
-                      <p className="mt-1 text-xs text-muted">{s.duration_min} min</p>
-                    </div>
-                    <Link
-                      to={`/reservar?servicio=${s.id}`}
-                      className="mt-3 block rounded-brand bg-primary px-3 py-1.5 text-center text-xs font-semibold text-primary-ink"
-                    >
-                      Reservar
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <CategoryRow key={category} category={category} list={list} symbol={symbol} />
         ))}
 
         {hasTeam && (
@@ -225,13 +275,13 @@ export default function Home() {
             <div className="mb-4 border-b border-line pb-2">
               <h2 className="text-xl font-bold">Nuestro equipo</h2>
             </div>
-            <ul className="grid grid-cols-2 gap-3 landscape:grid-cols-4 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 scroll-smooth">
               {staff.map((m) => {
                 const offered = servicesByStaff.get(m.id) ?? []
                 return (
                   <li
                     key={m.id}
-                    className="flex flex-col items-center rounded-brand border border-line bg-surface p-4 text-center"
+                    className="flex w-[44%] shrink-0 snap-start flex-col items-center rounded-brand border border-line bg-surface p-4 text-center landscape:w-[23%] sm:w-[30%] lg:w-[24%]"
                   >
                     <Photo url={m.photo_url} name={m.name} className="h-20 w-20 rounded-full" />
                     <p className="mt-2 font-semibold">{m.name}</p>
