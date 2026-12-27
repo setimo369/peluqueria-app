@@ -124,7 +124,7 @@ function CategoryRow({
 export default function Home() {
   const { business, basePath, settings, services, staff, staffServices, loading, error } = useBusiness()
   const symbol = settings?.currency_symbol ?? 'Bs'
-  const businessName = settings?.business_name || brand.name
+  const businessName = settings?.business_name || ''
 
   useEffect(() => {
     document.title = businessName
@@ -194,7 +194,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen pb-24">
-      <header
+      {loading && !settings ? <p className="py-20 text-center text-muted">Cargando…</p> : <><header
         className="relative px-4 py-10 landscape:py-6 text-center"
         style={
           brand.heroImageUrl
@@ -317,10 +317,12 @@ export default function Home() {
         </footer>
       </main>
 
-      <WhatsAppFab />
+      <WhatsAppFab /></>}
     </div>
   )
 }
+
+
 
 
 

@@ -65,6 +65,19 @@ const RUBRO_THEMES: Record<
   },
 }
 
+function applyPalette(rubro: BusinessRubro) {
+  const palette = RUBRO_THEMES[rubro] ?? RUBRO_THEMES.barberia
+  const root = document.documentElement
+  root.style.setProperty('--c-bg', palette.bg)
+  root.style.setProperty('--c-surface', palette.surface)
+  root.style.setProperty('--c-text', palette.text)
+  root.style.setProperty('--c-muted', palette.muted)
+  root.style.setProperty('--c-border', palette.border)
+  root.style.setProperty('--c-primary', palette.primary)
+  root.style.setProperty('--c-primary-text', palette.primaryText)
+  root.style.setProperty('--c-accent', palette.accent)
+}
+
 interface BusinessData {
   business: Business | null
   basePath: string
@@ -81,9 +94,31 @@ interface BusinessState extends BusinessData {
   reload: () => Promise<void>
 }
 
-const initial: BusinessData = {
+function readCache(slug: string | null, basePath: string): BusinessData | null {
+  try {
+    const raw = localStorage.getItem(`tenant_cache_${slug || 'default'}`)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<BusinessData>
+    if (parsed.business) applyPalette(parsed.business.rubro)
+    return {
+      business: parsed.business ?? null,
+      basePath,
+      settings: parsed.settings ?? null,
+      services: parsed.services ?? [],
+      staff: parsed.staff ?? [],
+      staffServices: parsed.staffServices ?? [],
+      hours: parsed.hours ?? [],
+      loading: false,
+      error: null,
+    }
+  } catch {
+    return null
+  }
+}
+
+const emptyData = (basePath: string): BusinessData => ({
   business: null,
-  basePath: '',
+  basePath,
   settings: null,
   services: [],
   staff: [],
@@ -91,7 +126,7 @@ const initial: BusinessData = {
   hours: [],
   loading: true,
   error: null,
-}
+})
 
 const BusinessContext = createContext<BusinessState | null>(null)
 
@@ -99,11 +134,14 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const slug = getSlugFromPath(location.pathname)
   const basePath = slug ? `/${slug}` : ''
-  const [data, setData] = useState<BusinessData>(initial)
+  const [data, setData] = useState<BusinessData>(
+    () => readCache(slug, basePath) ?? emptyData(basePath),
+  )
 
   const reload = useCallback(async () => {
     try {
       const business = await resolveBusiness(slug)
+      applyPalette(business.rubro)
       const [settings, services, staff, staffServices, hours] = await Promise.all([
         getSettings(business.id),
         getServices(business.id),
@@ -111,7 +149,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         getStaffServices(business.id),
         getBusinessHours(business.id),
       ])
-      setData({
+      const fresh: BusinessData = {
         business,
         basePath,
         settings,
@@ -121,7 +159,16 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         hours,
         loading: false,
         error: null,
-      })
+      }
+      setData(fresh)
+      try {
+        localStorage.setItem(
+          `tenant_cache_${slug || 'default'}`,
+          JSON.stringify({ business, settings, services, staff, staffServices, hours }),
+        )
+      } catch {
+        // sin espacio en localStorage
+      }
     } catch (e) {
       console.error(e)
       setData((d) => ({
@@ -134,23 +181,10 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   }, [slug, basePath])
 
   useEffect(() => {
-    setData((d) => ({ ...d, loading: true, error: null }))
+    const cached = readCache(slug, basePath)
+    setData(cached ?? emptyData(basePath))
     void reload()
-  }, [reload])
-
-  useEffect(() => {
-    const rubro = data.business?.rubro ?? 'barberia'
-    const palette = RUBRO_THEMES[rubro] ?? RUBRO_THEMES.barberia
-    const root = document.documentElement
-    root.style.setProperty('--c-bg', palette.bg)
-    root.style.setProperty('--c-surface', palette.surface)
-    root.style.setProperty('--c-text', palette.text)
-    root.style.setProperty('--c-muted', palette.muted)
-    root.style.setProperty('--c-border', palette.border)
-    root.style.setProperty('--c-primary', palette.primary)
-    root.style.setProperty('--c-primary-text', palette.primaryText)
-    root.style.setProperty('--c-accent', palette.accent)
-  }, [data.business?.rubro])
+  }, [slug, basePath, reload])
 
   return <BusinessContext.Provider value={{ ...data, reload }}>{children}</BusinessContext.Provider>
 }
