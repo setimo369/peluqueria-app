@@ -1,3 +1,4 @@
+﻿import { supabase } from '../lib/supabase'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { BusinessRubro } from '../lib/types'
@@ -85,7 +86,7 @@ export default function SuperAdmin() {
     }
   }
 
-  async function handleToggle(t: TenantOverview) {
+  async function handleDelete(t: TenantOverview) { if (t.id === '00000000-0000-0000-0000-000000000001') return setError('No puedes eliminar el negocio maestro.'); if (!window.confirm(`¿Eliminar definitivamente "${t.slug}" y todos sus datos?`)) return; try { const { error: dErr } = await supabase.from('businesses').delete().eq('id', t.id); if (dErr) throw dErr; await load(); } catch (e) { setError(adminError(e)); } } async function handleToggle(t: TenantOverview) {
     try {
       await toggleTenantActive(t.id, !t.active)
       await load()
@@ -262,7 +263,7 @@ export default function SuperAdmin() {
                         className="ml-auto text-muted underline"
                       >
                         {t.active ? 'Pausar' : 'Activar'}
-                      </button>
+                      </button>{t.id !== '00000000-0000-0000-0000-000000000001' && <button type="button" onClick={() => void handleDelete(t)} className="text-red-400 underline">Eliminar</button>}
                     </div>
                   </div>
                 )
@@ -274,3 +275,5 @@ export default function SuperAdmin() {
     </div>
   )
 }
+
+
