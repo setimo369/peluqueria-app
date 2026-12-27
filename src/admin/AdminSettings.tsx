@@ -2,7 +2,7 @@
 import { useBusiness } from '../context/BusinessContext'
 import { supabase } from '../lib/supabase'
 import type { BusinessSettings } from '../lib/types'
-import { adminError, saveSettings } from './adminApi'
+import { adminError, saveSettings, uploadImage } from './adminApi'
 import { btnGhost, btnPrimary, Field, inputCls, Notice, Toggle } from './ui'
 
 interface Form {
@@ -80,7 +80,7 @@ function PasswordForm() {
 }
 
 export default function AdminSettings() {
-  const { business, basePath, settings, reload } = useBusiness()
+  const { business, basePath, settings, reload } = useBusiness(); const [logoUrl, setLogoUrl] = useState(business?.logo_url ?? ''); const [uploadingLogo, setUploadingLogo] = useState(false)
   const [form, setForm] = useState<Form | null>(() => (settings ? toForm(settings) : null))
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -132,7 +132,7 @@ export default function AdminSettings() {
         latitude: lat,
         longitude: lng,
       })
-      if (business) { const { error: bizErr } = await supabase.from('businesses').update({ rubro: (document.getElementById('rubro-sel') as HTMLSelectElement)?.value || business.rubro, logo_url: (document.getElementById('logo-url-val') as HTMLInputElement)?.value.trim() || null }).eq('id', business.id); if (bizErr) throw bizErr; }; await reload()
+      if (business) { const { error: bizErr } = await supabase.from('businesses').update({ rubro: (document.getElementById('rubro-sel') as HTMLSelectElement)?.value || business.rubro, logo_url: logoUrl.trim() || null }).eq('id', business.id); if (bizErr) throw bizErr; }; await reload()
       setMessage({ ok: true, text: 'Ajustes guardados.' })
     } catch (err) {
       setMessage({ ok: false, text: adminError(err) })
@@ -148,7 +148,7 @@ export default function AdminSettings() {
       <form onSubmit={submit} className="space-y-6">
         {message && <Notice kind={message.ok ? 'ok' : 'error'}>{message.text}</Notice>}
 
-        <section className="space-y-4 rounded-brand border border-line bg-surface p-4"><h2 className="font-bold">Identidad visual y logotipo</h2><Field label="Tipo de negocio (cambia los colores de la app)"><select id="rubro-sel" className={inputCls} defaultValue={business?.rubro ?? 'barberia'}><option value="barberia">Barberia (Negro / Dorado)</option><option value="peluqueria">Peluqueria (Azul / Celeste)</option><option value="salon">Salon de Belleza (Ciruela / Rosa)</option></select></Field><Field label="URL de logotipo propio (o sube en Servicios y pega aqui)"><input id="logo-url-val" className={inputCls} defaultValue={business?.logo_url ?? ''} placeholder="https://..." /></Field></section><section className="space-y-4 rounded-brand border border-line bg-surface p-4">
+        <section className="space-y-4 rounded-brand border border-line bg-surface p-4"><h2 className="font-bold">Identidad visual y logotipo</h2><Field label="Tipo de negocio (cambia los colores de la app)"><select id="rubro-sel" className={inputCls} defaultValue={business?.rubro ?? 'barberia'}><option value="barberia">Barberia (Negro / Dorado)</option><option value="peluqueria">Peluqueria (Azul / Celeste)</option><option value="salon">Salon de Belleza (Ciruela / Rosa)</option></select></Field><Field label="Logotipo del negocio (512x512)"><div className="flex items-center gap-4">{logoUrl && <img src={logoUrl} alt="Logo" className="h-16 w-16 rounded-full border border-line object-cover" />}<input type="file" accept="image/*" disabled={uploadingLogo} onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setUploadingLogo(true); try { const u = await uploadImage(f, 'logos'); setLogoUrl(u); } catch (err) { setMessage({ ok: false, text: adminError(err) }); } finally { setUploadingLogo(false); } }} className="text-sm text-muted" />{uploadingLogo && <span className="text-xs text-primary">Subiendo...</span>}</div></Field></section><section className="space-y-4 rounded-brand border border-line bg-surface p-4">
           <h2 className="font-bold">Reservas</h2>
           <Toggle
             checked={f.multi_staff}
@@ -246,5 +246,4 @@ export default function AdminSettings() {
     </div>
   )
 }
-
 
