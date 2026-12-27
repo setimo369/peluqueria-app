@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+﻿import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
   friendlyError,
@@ -185,6 +185,44 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     setData(cached ?? emptyData(basePath))
     void reload()
   }, [slug, basePath, reload])
+
+  useEffect(() => {
+    if (!data.business || !data.settings) return
+    const isAdmin = location.pathname.includes('/admin')
+    const name = isAdmin ? `${data.settings.business_name} Admin` : data.settings.business_name
+    const startUrl = isAdmin
+      ? `${window.location.origin}${data.basePath}/admin`
+      : `${window.location.origin}${data.basePath || '/'}`
+    const scopeUrl = `${window.location.origin}${data.basePath || '/'}`
+    const iconSrc = data.business.logo_url || `${window.location.origin}/icons/icon-512.png`
+    const manifest = {
+      id: startUrl,
+      name,
+      short_name: name.slice(0, 24),
+      start_url: startUrl,
+      scope: scopeUrl,
+      display: 'standalone',
+      orientation: 'any',
+      background_color: '#111111',
+      theme_color: '#111111',
+      icons: [
+        { src: iconSrc, sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: iconSrc, sizes: '512x512', type: 'image/png', purpose: 'any' },
+      ],
+    }
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })
+    const blobUrl = URL.createObjectURL(blob)
+    let link = document.querySelector('link[rel="manifest"]') as HTMLLinkElement | null
+    if (!link) {
+      link = document.createElement('link')
+      link.rel = 'manifest'
+      document.head.appendChild(link)
+    }
+    link.href = blobUrl
+    const appleIcon = document.querySelector('link[rel="apple-touch-icon"]') as HTMLLinkElement | null
+    if (appleIcon && data.business.logo_url) appleIcon.href = data.business.logo_url
+    return () => URL.revokeObjectURL(blobUrl)
+  }, [data.business, data.settings, data.basePath, location.pathname])
 
   return <BusinessContext.Provider value={{ ...data, reload }}>{children}</BusinessContext.Provider>
 }
