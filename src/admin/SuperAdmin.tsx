@@ -1,0 +1,276 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import type { BusinessRubro } from '../lib/types'
+import {
+  adminError,
+  createTenantBusiness,
+  listAllTenants,
+  toggleTenantActive,
+  type TenantOverview,
+} from './adminApi'
+import { useAuth } from './AuthContext'
+
+const RUBRO_LABELS: Record<BusinessRubro, string> = {
+  barberia: '💈 Barbería',
+  peluqueria: '✂️ Peluquería',
+  salon: '💅 Salón de Belleza',
+}
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+}
+
+export default function SuperAdmin() {
+  const { email, signOut } = useAuth()
+  const [tenants, setTenants] = useState<TenantOverview[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [ok, setOk] = useState<string | null>(null)
+
+  const [businessName, setBusinessName] = useState('')
+  const [slug, setSlug] = useState('')
+  const [rubro, setRubro] = useState<BusinessRubro>('barberia')
+  const [ownerEmail, setOwnerEmail] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null)
+
+  async function load() {
+    setLoading(true)
+    setError(null)
+    try {
+      setTenants(await listAllTenants())
+    } catch (e) {
+      setError(adminError(e))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void load()
+  }, [])
+
+  function handleNameChange(val: string) {
+    setBusinessName(val)
+    setSlug(slugify(val))
+  }
+
+  async function handleCreate(e: FormEvent) {
+    e.preventDefault()
+    if (!businessName.trim() || !slug.trim()) return
+    setCreating(true)
+    setError(null)
+    setOk(null)
+    try {
+      await createTenantBusiness({
+        slug,
+        businessName,
+        rubro,
+        ownerEmail: ownerEmail.trim() || undefined,
+      })
+      setOk(`¡Negocio "${businessName}" creado! Enlace: ${window.location.origin}/${slug}`)
+      setBusinessName('')
+      setSlug('')
+      setOwnerEmail('')
+      await load()
+    } catch (e) {
+      setError(adminError(e))
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  async function handleToggle(t: TenantOverview) {
+    try {
+      await toggleTenantActive(t.id, !t.active)
+      await load()
+    } catch (e) {
+      setError(adminError(e))
+    }
+  }
+
+  function copyLink(s: string) {
+    void navigator.clipboard.writeText(`${window.location.origin}/${s}`)
+    setCopiedSlug(s)
+    setTimeout(() => setCopiedSlug(null), 2000)
+  }
+
+  return (
+    <div className="min-h-screen bg-bg text-ink">
+      <header className="border-b border-line bg-surface px-4 py-4">
+        <div className="mx-auto flex max-w-5xl items-center justify-between">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              SETII · Panel Maestro Multi-Negocio
+            </span>
+            <h1 className="text-xl font-bold">Fábrica de Clientes (Barbería · Peluquería · Salón)</h1>
+          </div>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="hidden text-muted sm:inline">{email}</span>
+            <button type="button" onClick={() => void signOut()} className="text-muted underline">
+              Salir
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-6">
+        {error && (
+          <p className="rounded-brand border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+            {error}
+          </p>
+        )}
+        {ok && (
+          <p className="rounded-brand border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-400">
+            {ok}
+          </p>
+        )}
+
+        {/* Formulario para crear un negocio nuevo en 10 segundos */}
+        <form
+          onSubmit={handleCreate}
+          className="space-y-4 rounded-brand border border-line bg-surface p-5"
+        >
+          <h2 className="text-lg font-bold">Crear nuevo negocio</h2>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-muted">Tipo de negocio (Rubro) *</span>
+              <select
+                value={rubro}
+                onChange={(e) => setRubro(e.target.value as BusinessRubro)}
+                className="w-full rounded-brand border border-line bg-bg px-3 py-2 text-ink"
+              >
+                <option value="barberia">💈 Barbería (Negro / Dorado)</option>
+                <option value="peluqueria">✂️ Peluquería (Azul / Celeste)</option>
+                <option value="salon">💅 Salón de Belleza (Ciruela / Rosa)</option>
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-muted">Nombre del negocio *</span>
+              <input
+                value={businessName}
+                onChange={(e) => handleNameChange(e.target.value)}
+                placeholder="Ej: Salón Glamour"
+                required
+                className="w-full rounded-brand border border-line bg-bg px-3 py-2 text-ink"
+              />
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-muted">Enlace URL (slug) *</span>
+              <input
+                value={slug}
+                onChange={(e) => setSlug(slugify(e.target.value))}
+                placeholder="ej: salon-glamour"
+                required
+                className="w-full rounded-brand border border-line bg-bg px-3 py-2 text-ink"
+              />
+            </label>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-muted">
+                Correo del dueño (creado previamente en Supabase Auth)
+              </span>
+              <input
+                type="email"
+                value={ownerEmail}
+                onChange={(e) => setOwnerEmail(e.target.value)}
+                placeholder="dueno@ejemplo.com"
+                className="w-full rounded-brand border border-line bg-bg px-3 py-2 text-ink"
+              />
+            </label>
+
+            <div className="flex items-end">
+              <button
+                type="submit"
+                disabled={creating}
+                className="w-full rounded-brand bg-primary px-5 py-2 font-semibold text-primary-ink disabled:opacity-50"
+              >
+                {creating ? 'Creando negocio…' : '+ Crear negocio ahora'}
+              </button>
+            </div>
+          </div>
+        </form>
+
+        {/* Listado de todos los negocios activos */}
+        <div>
+          <h2 className="mb-3 text-lg font-bold">Negocios registrados ({tenants.length})</h2>
+          {loading ? (
+            <p className="text-muted">Cargando negocios…</p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {tenants.map((t) => {
+                const name = Array.isArray(t.business_settings)
+                  ? t.business_settings[0]?.business_name
+                  : t.business_settings?.business_name
+                return (
+                  <div
+                    key={t.id}
+                    className="flex flex-col justify-between rounded-brand border border-line bg-surface p-4"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-primary">
+                          {RUBRO_LABELS[t.rubro]}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            t.active
+                              ? 'bg-emerald-500/20 text-emerald-400'
+                              : 'bg-red-500/20 text-red-400'
+                          }`}
+                        >
+                          {t.active ? 'Activo' : 'Pausado'}
+                        </span>
+                      </div>
+                      <h3 className="mt-1 text-lg font-bold">{name || t.slug}</h3>
+                      <p className="text-xs text-muted">/{t.slug}</p>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+                      <Link
+                        to={`/${t.slug}`}
+                        className="rounded-brand bg-primary px-3 py-1.5 text-primary-ink"
+                      >
+                        Abrir web
+                      </Link>
+                      <Link
+                        to={`/${t.slug}/admin`}
+                        className="rounded-brand border border-primary px-3 py-1.5 text-primary"
+                      >
+                        Panel Admin
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => copyLink(t.slug)}
+                        className="rounded-brand border border-line px-3 py-1.5 text-ink"
+                      >
+                        {copiedSlug === t.slug ? '¡Copiado!' : 'Copiar link'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleToggle(t)}
+                        className="ml-auto text-muted underline"
+                      >
+                        {t.active ? 'Pausar' : 'Activar'}
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}

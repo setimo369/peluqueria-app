@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { brand } from '../brand.config'
 import InstallButton from '../components/InstallButton'
@@ -17,18 +17,9 @@ interface Toast {
   ymd: string
 }
 
-const NAV = [
-  { to: '/admin', label: 'Citas', end: true },
-  { to: '/admin/servicios', label: 'Servicios', end: false },
-  { to: '/admin/equipo', label: 'Equipo', end: false },
-  { to: '/admin/horarios', label: 'Horarios', end: false },
-  { to: '/admin/clientes', label: 'Clientes', end: false },
-  { to: '/admin/ajustes', label: 'Ajustes', end: false },
-]
-
 export default function AdminLayout() {
   const { email, signOut } = useAuth()
-  const { settings } = useBusiness()
+  const { basePath, settings } = useBusiness()
   const navigate = useNavigate()
   const [version, setVersion] = useState(0)
   const [pending, setPending] = useState(0)
@@ -37,14 +28,29 @@ export default function AdminLayout() {
     typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
   )
 
+  const navItems = [
+    { to: `${basePath}/admin`, label: 'Citas', end: true },
+    { to: `${basePath}/admin/servicios`, label: 'Servicios', end: false },
+    { to: `${basePath}/admin/equipo`, label: 'Equipo', end: false },
+    { to: `${basePath}/admin/horarios`, label: 'Horarios', end: false },
+    { to: `${basePath}/admin/clientes`, label: 'Clientes', end: false },
+    { to: `${basePath}/admin/ajustes`, label: 'Ajustes', end: false },
+  ]
+
+  const businessName = settings?.business_name || brand.name
+
+  useEffect(() => {
+    document.title = `${businessName} · Admin`
+  }, [businessName])
+
   const tzRef = useRef(settings?.timezone ?? 'America/La_Paz')
   tzRef.current = settings?.timezone ?? 'America/La_Paz'
 
   const whatsappShareUrl = (() => {
-    const url = new URL('https://api.whatsapp.com/send')
+    const url = new URL('https://whatsapp.com')
     url.searchParams.set(
       'text',
-      `¡Hola! Te comparto la app de ${brand.name} para que reserves tu corte fácil sin esperar 💈\nEntra aquí y toca "Instalar app": ${window.location.origin}`,
+      `¡Hola! Te comparto la app de ${businessName} para que reserves fácil sin esperar\nEntra aquí: ${window.location.origin}${basePath}`,
     )
     return url.toString()
   })()
@@ -99,8 +105,8 @@ export default function AdminLayout() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/admin" className="font-display text-lg font-bold text-primary">
-            {brand.name} · Admin
+          <Link to={`${basePath}/admin`} className="font-display text-lg font-bold text-primary">
+            {businessName} · Admin
           </Link>
           <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm">
             <a
@@ -112,7 +118,7 @@ export default function AdminLayout() {
               Enviar app por WhatsApp
             </a>
 
-            <InstallButton compact label="Instalar panel" appName={`${brand.name} Admin`} />
+            <InstallButton compact label="Instalar panel" appName={`${businessName} Admin`} />
 
             {perm === 'default' && (
               <button type="button" onClick={() => void enableNotifications()} className="text-primary underline">
@@ -126,7 +132,7 @@ export default function AdminLayout() {
           </div>
         </div>
         <nav className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 pb-3">
-          {NAV.map((item) => (
+          {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -140,7 +146,7 @@ export default function AdminLayout() {
               }
             >
               {item.label}
-              {item.to === '/admin' && pending > 0 && (
+              {item.end && pending > 0 && (
                 <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs text-white">{pending}</span>
               )}
             </NavLink>
@@ -156,7 +162,7 @@ export default function AdminLayout() {
               type="button"
               onClick={() => {
                 setToasts((all) => all.filter((x) => x.id !== t.id))
-                navigate(`/admin?fecha=${t.ymd}`)
+                navigate(`${basePath}/admin?fecha=${t.ymd}`)
               }}
               className="block w-full rounded-brand border border-primary bg-surface p-3 text-left shadow-lg"
             >

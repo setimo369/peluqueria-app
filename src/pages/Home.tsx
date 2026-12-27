@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { brand } from '../brand.config'
 import ContactSection from '../components/ContactSection'
@@ -43,6 +43,7 @@ function CategoryRow({
   list: Service[]
   symbol: string
 }) {
+  const { basePath } = useBusiness()
   const rowRef = useRef<HTMLUListElement>(null)
 
   function scrollRow(dir: -1 | 1) {
@@ -107,7 +108,7 @@ function CategoryRow({
                 <p className="mt-1 text-xs text-muted">{s.duration_min} min</p>
               </div>
               <Link
-                to={`/reservar?servicio=${s.id}`}
+                to={`${basePath}/reservar?servicio=${s.id}`}
                 className="mt-3 block rounded-brand bg-primary px-3 py-1.5 text-center text-xs font-semibold text-primary-ink"
               >
                 Reservar
@@ -121,7 +122,7 @@ function CategoryRow({
 }
 
 export default function Home() {
-  const { settings, services, staff, staffServices, loading, error } = useBusiness()
+  const { basePath, settings, services, staff, staffServices, loading, error } = useBusiness()
   const symbol = settings?.currency_symbol ?? 'Bs'
   const businessName = settings?.business_name || brand.name
 
@@ -221,7 +222,7 @@ export default function Home() {
           </div>
           <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row landscape:mt-0">
             <Link
-              to="/reservar"
+              to={`${basePath}/reservar`}
               className="rounded-brand bg-primary px-6 py-2.5 font-semibold text-primary-ink"
             >
               Reservar cita
@@ -310,7 +311,7 @@ export default function Home() {
         </div>
 
         <footer className="mt-12 text-center">
-          <Link to="/admin" className="text-xs text-muted underline">
+          <Link to={`${basePath}/admin`} className="text-xs text-muted underline">
             Acceso administrador
           </Link>
         </footer>
@@ -320,3 +321,6 @@ export default function Home() {
     </div>
   )
 }
+
+
+

@@ -1,7 +1,18 @@
 export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show'
+export type BusinessRubro = 'barberia' | 'peluqueria' | 'salon'
+
+export interface Business {
+  id: string
+  slug: string
+  rubro: BusinessRubro
+  logo_url: string | null
+  active: boolean
+  created_at: string
+}
 
 export interface BusinessSettings {
   id: number
+  business_id: string
   business_name: string
   timezone: string
   currency_symbol: string
@@ -22,6 +33,7 @@ export interface BusinessSettings {
 
 export interface Service {
   id: string
+  business_id: string
   name: string
   description: string | null
   category: string | null
@@ -34,6 +46,7 @@ export interface Service {
 
 export interface Staff {
   id: string
+  business_id: string
   name: string
   bio: string | null
   photo_url: string | null
@@ -48,15 +61,16 @@ export interface StaffService {
 
 export interface BusinessHour {
   id: string
+  business_id: string
   staff_id: string
-  weekday: number // 0 = domingo ... 6 = sábado
-  start_time: string // "HH:MM:SS"
+  weekday: number
+  start_time: string
   end_time: string
 }
 
 export interface Slot {
   staff_id: string
-  slot_start: string // ISO con zona horaria
+  slot_start: string
 }
 
 export interface BookingResult {
@@ -91,9 +105,9 @@ export interface BookingInput {
   staffId?: string | null
 }
 
-// ---------- Panel administrativo ----------
 export interface AdminAppointment {
   id: string
+  business_id: string
   client_id: string
   staff_id: string
   service_id: string
@@ -112,6 +126,7 @@ export interface AdminAppointment {
 
 export interface Client {
   id: string
+  business_id: string
   full_name: string
   phone: string
   email: string | null
@@ -134,6 +149,7 @@ export interface ClientAppointment {
 
 export interface BlockedSlot {
   id: string
+  business_id: string
   staff_id: string | null
   starts_at: string
   ends_at: string

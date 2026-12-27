@@ -2,17 +2,21 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { brand } from '../brand.config'
 import InstallButton from '../components/InstallButton'
+import { useBusiness } from '../context/BusinessContext'
 import { useAuth } from './AuthContext'
 import { btnGhost, btnPrimary, Field, inputCls, Notice } from './ui'
 
 export default function AdminLogin() {
   const { state, signIn, signOut } = useAuth()
+  const { basePath, settings } = useBusiness()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  if (state === 'admin') return <Navigate to="/admin" replace />
+  const businessName = settings?.business_name || brand.name
+
+  if (state === 'admin') return <Navigate to={`${basePath}/admin`} replace />
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -25,7 +29,7 @@ export default function AdminLogin() {
 
   return (
     <main className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="mb-1 text-center text-3xl font-bold text-primary">{brand.name}</h1>
+      <h1 className="mb-1 text-center text-3xl font-bold text-primary">{businessName}</h1>
       <p className="mb-8 text-center text-muted">Acceso administrador</p>
 
       {state === 'notadmin' ? (
@@ -68,7 +72,7 @@ export default function AdminLogin() {
         <p className="mb-3 text-sm text-muted">
           Instala el panel en tu celular o computador para entrar con un toque.
         </p>
-        <InstallButton label="Instalar panel" appName={`${brand.name} Admin`} className="w-full" />
+        <InstallButton label="Instalar panel" appName={`${businessName} Admin`} className="w-full" />
       </div>
     </main>
   )

@@ -3,6 +3,7 @@ import type {
   AppointmentView,
   BookingInput,
   BookingResult,
+  Business,
   BusinessHour,
   BusinessSettings,
   Service,
@@ -11,7 +12,17 @@ import type {
   StaffService,
 } from './types'
 
-// Códigos de error que devuelven las funciones SQL -> mensaje para el cliente
+export const DEFAULT_BUSINESS_ID = '00000000-0000-0000-0000-000000000001'
+
+const RESERVED_SLUGS = new Set(['reservar', 'cita', 'admin', 'superadmin'])
+
+/** Detecta el slug del negocio desde la ruta actual (ej. /salon-bella/reservar -> salon-bella) */
+export function getSlugFromPath(pathname = window.location.pathname): string | null {
+  const first = pathname.split('/').filter(Boolean)[0]?.toLowerCase()
+  if (!first || RESERVED_SLUGS.has(first)) return null
+  return first
+}
+
 const ERROR_MESSAGES: Record<string, string> = {
   SLOT_NOT_AVAILABLE: 'Ese horario ya no está disponible. Elige otro, por favor.',
   APPOINTMENT_NOT_FOUND: 'No encontramos esa cita. Revisa tu enlace.',
@@ -21,6 +32,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   INVALID_NAME: 'Escribe tu nombre completo.',
   INVALID_PHONE: 'Escribe un número de teléfono válido, con código de país.',
   SERVICE_NOT_FOUND: 'Ese servicio ya no está disponible.',
+  NOT_SUPER_ADMIN: 'Solo el administrador maestro puede crear nuevos negocios.',
 }
 
 export function friendlyError(e: unknown): string {
@@ -43,33 +55,66 @@ export function check<T>(res: { data: unknown; error: { message: string } | null
   return res.data as T
 }
 
-// ---------- Lectura pública ----------
-export async function getSettings(): Promise<BusinessSettings> {
-  return check(await supabase.from('business_settings').select('*').eq('id', 1).single())
+export async function resolveBusiness(slug?: string | null): Promise<Business> {
+  const targetSlug = slug ?? getSlugFromPath()
+  if (targetSlug) {
+    return check(
+      await supabase.from('businesses').select('*').eq('slug', targetSlug).eq('active', true).single(),
+    )
+  }
+  return check(await supabase.from('businesses').select('*').eq('id', DEFAULT_BUSINESS_ID).single())
 }
 
-export async function getServices(): Promise<Service[]> {
+// ---------- Lectura pública por negocio ----------
+export async function getSettings(businessId = DEFAULT_BUSINESS_ID): Promise<BusinessSettings> {
   return check(
-    await supabase.from('services').select('*').eq('active', true).order('sort_order'),
+    await supabase.from('business_settings').select('*').eq('business_id', businessId).single(),
   )
 }
 
-export async function getStaff(): Promise<Staff[]> {
-  return check(await supabase.from('staff').select('*').eq('active', true).order('sort_order'))
+export async function getServices(businessId = DEFAULT_BUSINESS_ID): Promise<Service[]> {
+  return check(
+    await supabase
+      .from('services')
+      .select('*')
+      .eq('business_id', businessId)
+      .eq('active', true)
+      .order('sort_order'),
+  )
 }
 
-export async function getStaffServices(): Promise<StaffService[]> {
-  return check(await supabase.from('staff_services').select('*'))
+export async function getStaff(businessId = DEFAULT_BUSINESS_ID): Promise<Staff[]> {
+  return check(
+    await supabase
+      .from('staff')
+      .select('*')
+      .eq('business_id', businessId)
+      .eq('active', true)
+      .order('sort_order'),
+  )
 }
 
-export async function getBusinessHours(): Promise<BusinessHour[]> {
-  return check(await supabase.from('business_hours').select('*').order('weekday'))
+export async function getStaffServices(businessId = DEFAULT_BUSINESS_ID): Promise<StaffService[]> {
+  const staffRows = await getStaff(businessId)
+  if (staffRows.length === 0) return []
+  const ids = staffRows.map((s) => s.id)
+  return check(await supabase.from('staff_services').select('*').in('staff_id', ids))
+}
+
+export async function getBusinessHours(businessId = DEFAULT_BUSINESS_ID): Promise<BusinessHour[]> {
+  return check(
+    await supabase
+      .from('business_hours')
+      .select('*')
+      .eq('business_id', businessId)
+      .order('weekday'),
+  )
 }
 
 // ---------- Reservas (funciones SQL) ----------
 export async function getAvailableSlots(args: {
   serviceId: string
-  date: string // YYYY-MM-DD (hora local del negocio)
+  date: string
   staffId?: string | null
   excludeAppointmentId?: string | null
 }): Promise<Slot[]> {

@@ -8,6 +8,7 @@ import AdminServices from './admin/AdminServices'
 import AdminSettings from './admin/AdminSettings'
 import AdminStaff from './admin/AdminStaff'
 import { AdminRoot } from './admin/AuthContext'
+import SuperAdmin from './admin/SuperAdmin'
 import { BusinessProvider } from './context/BusinessContext'
 import { isSupabaseConfigured } from './lib/supabase'
 import AppointmentPage from './pages/Appointment'
@@ -34,9 +35,17 @@ export default function App() {
   return (
     <BusinessProvider>
       <Routes>
+        {/* Negocio por defecto en raíz (/) */}
         <Route path="/" element={<Home />} />
         <Route path="/reservar" element={<Book />} />
         <Route path="/cita/:token" element={<AppointmentPage />} />
+
+        {/* Panel Maestro SETII */}
+        <Route path="/superadmin" element={<AdminRoot />}>
+          <Route index element={<SuperAdmin />} />
+        </Route>
+
+        {/* Admin del negocio por defecto (/admin) */}
         <Route path="/admin" element={<AdminRoot />}>
           <Route path="login" element={<AdminLogin />} />
           <Route element={<AdminGuard />}>
@@ -48,6 +57,22 @@ export default function App() {
             <Route path="ajustes" element={<AdminSettings />} />
           </Route>
         </Route>
+
+        {/* Rutas dinámicas por cliente (/:slug, /:slug/reservar, /:slug/admin) */}
+        <Route path="/:slug" element={<Home />} />
+        <Route path="/:slug/reservar" element={<Book />} />
+        <Route path="/:slug/admin" element={<AdminRoot />}>
+          <Route path="login" element={<AdminLogin />} />
+          <Route element={<AdminGuard />}>
+            <Route index element={<AdminAppointments />} />
+            <Route path="servicios" element={<AdminServices />} />
+            <Route path="equipo" element={<AdminStaff />} />
+            <Route path="horarios" element={<AdminHours />} />
+            <Route path="clientes" element={<AdminClients />} />
+            <Route path="ajustes" element={<AdminSettings />} />
+          </Route>
+        </Route>
+
         <Route path="*" element={<Placeholder title="Página no encontrada" step="ninguna parte" />} />
       </Routes>
     </BusinessProvider>
