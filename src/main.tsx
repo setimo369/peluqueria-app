@@ -1,3 +1,6 @@
+﻿document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('copy', (e) => { const t = e.target as HTMLElement | null; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return; e.preventDefault(); });
+document.addEventListener('dragstart', (e) => e.preventDefault());
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -19,3 +22,4 @@ createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
