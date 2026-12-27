@@ -22,34 +22,46 @@ import type {
 
 const RUBRO_THEMES: Record<
   BusinessRubro,
-  { bg: string; surface: string; ink: string; muted: string; line: string; primary: string; primaryInk: string }
+  {
+    bg: string
+    surface: string
+    text: string
+    muted: string
+    border: string
+    primary: string
+    primaryText: string
+    accent: string
+  }
 > = {
   barberia: {
     bg: '17 17 17',
     surface: '26 26 26',
-    ink: '245 245 245',
+    text: '245 245 245',
     muted: '163 163 163',
-    line: '45 45 45',
+    border: '45 45 45',
     primary: '212 175 55',
-    primaryInk: '17 17 17',
+    primaryText: '17 17 17',
+    accent: '212 175 55',
   },
   peluqueria: {
     bg: '15 23 42',
     surface: '30 41 59',
-    ink: '248 250 252',
+    text: '248 250 252',
     muted: '148 163 184',
-    line: '51 65 85',
+    border: '51 65 85',
     primary: '56 189 248',
-    primaryInk: '15 23 42',
+    primaryText: '15 23 42',
+    accent: '125 211 252',
   },
   salon: {
     bg: '28 16 24',
     surface: '44 24 38',
-    ink: '253 242 248',
+    text: '253 242 248',
     muted: '216 180 200',
-    line: '74 40 64',
+    border: '74 40 64',
     primary: '244 114 182',
-    primaryInk: '28 16 24',
+    primaryText: '28 16 24',
+    accent: '249 168 212',
   },
 }
 
@@ -130,13 +142,14 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     const rubro = data.business?.rubro ?? 'barberia'
     const palette = RUBRO_THEMES[rubro] ?? RUBRO_THEMES.barberia
     const root = document.documentElement
-    root.style.setProperty('--color-bg', palette.bg)
-    root.style.setProperty('--color-surface', palette.surface)
-    root.style.setProperty('--color-ink', palette.ink)
-    root.style.setProperty('--color-muted', palette.muted)
-    root.style.setProperty('--color-line', palette.line)
-    root.style.setProperty('--color-primary', palette.primary)
-    root.style.setProperty('--color-primary-ink', palette.primaryInk)
+    root.style.setProperty('--c-bg', palette.bg)
+    root.style.setProperty('--c-surface', palette.surface)
+    root.style.setProperty('--c-text', palette.text)
+    root.style.setProperty('--c-muted', palette.muted)
+    root.style.setProperty('--c-border', palette.border)
+    root.style.setProperty('--c-primary', palette.primary)
+    root.style.setProperty('--c-primary-text', palette.primaryText)
+    root.style.setProperty('--c-accent', palette.accent)
   }, [data.business?.rubro])
 
   return <BusinessContext.Provider value={{ ...data, reload }}>{children}</BusinessContext.Provider>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+﻿import { useState, type FormEvent } from 'react'
 import { useBusiness } from '../context/BusinessContext'
 import { supabase } from '../lib/supabase'
 import type { BusinessSettings } from '../lib/types'
@@ -80,7 +80,7 @@ function PasswordForm() {
 }
 
 export default function AdminSettings() {
-  const { settings, reload } = useBusiness()
+  const { business, basePath, settings, reload } = useBusiness()
   const [form, setForm] = useState<Form | null>(() => (settings ? toForm(settings) : null))
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -132,7 +132,7 @@ export default function AdminSettings() {
         latitude: lat,
         longitude: lng,
       })
-      await reload()
+      if (business) { const { error: bizErr } = await supabase.from('businesses').update({ rubro: (document.getElementById('rubro-sel') as HTMLSelectElement)?.value || business.rubro, logo_url: (document.getElementById('logo-url-val') as HTMLInputElement)?.value.trim() || null }).eq('id', business.id); if (bizErr) throw bizErr; }; await reload()
       setMessage({ ok: true, text: 'Ajustes guardados.' })
     } catch (err) {
       setMessage({ ok: false, text: adminError(err) })
@@ -148,7 +148,7 @@ export default function AdminSettings() {
       <form onSubmit={submit} className="space-y-6">
         {message && <Notice kind={message.ok ? 'ok' : 'error'}>{message.text}</Notice>}
 
-        <section className="space-y-4 rounded-brand border border-line bg-surface p-4">
+        <section className="space-y-4 rounded-brand border border-line bg-surface p-4"><h2 className="font-bold">Identidad visual y logotipo</h2><Field label="Tipo de negocio (cambia los colores de la app)"><select id="rubro-sel" className={inputCls} defaultValue={business?.rubro ?? 'barberia'}><option value="barberia">Barberia (Negro / Dorado)</option><option value="peluqueria">Peluqueria (Azul / Celeste)</option><option value="salon">Salon de Belleza (Ciruela / Rosa)</option></select></Field><Field label="URL de logotipo propio (o sube en Servicios y pega aqui)"><input id="logo-url-val" className={inputCls} defaultValue={business?.logo_url ?? ''} placeholder="https://..." /></Field></section><section className="space-y-4 rounded-brand border border-line bg-surface p-4">
           <h2 className="font-bold">Reservas</h2>
           <Toggle
             checked={f.multi_staff}
@@ -231,11 +231,11 @@ export default function AdminSettings() {
         <h2 className="font-bold">Enlaces de tu app</h2>
         <p className="text-sm">
           <span className="text-muted">Clientes: </span>
-          <span className="break-all font-semibold">{window.location.origin}</span>
+          <span className="break-all font-semibold">{`${window.location.origin}${basePath}`}</span>
         </p>
         <p className="text-sm">
           <span className="text-muted">Panel: </span>
-          <span className="break-all font-semibold">{window.location.origin}/admin</span>
+          <span className="break-all font-semibold">{`${window.location.origin}${basePath}`}/admin</span>
         </p>
       </section>
 
@@ -246,3 +246,5 @@ export default function AdminSettings() {
     </div>
   )
 }
+
+

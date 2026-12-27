@@ -122,7 +122,7 @@ function CategoryRow({
 }
 
 export default function Home() {
-  const { basePath, settings, services, staff, staffServices, loading, error } = useBusiness()
+  const { business, basePath, settings, services, staff, staffServices, loading, error } = useBusiness()
   const symbol = settings?.currency_symbol ?? 'Bs'
   const businessName = settings?.business_name || brand.name
 
@@ -208,16 +208,16 @@ export default function Home() {
       >
         <div className="mx-auto max-w-5xl landscape:flex landscape:items-center landscape:justify-between landscape:text-left">
           <div className="flex flex-col items-center gap-3 landscape:flex-row landscape:gap-4 sm:flex-row sm:gap-4">
-            {brand.logoUrl && (
+            {(business?.logo_url || (business?.id === '00000000-0000-0000-0000-000000000001' ? brand.logoUrl : null)) && (
               <img
-                src={brand.logoUrl}
+                src={business?.logo_url || (business?.id === '00000000-0000-0000-0000-000000000001' ? brand.logoUrl : undefined) || undefined}
                 alt={businessName}
                 className="h-24 w-24 shrink-0 rounded-full border-2 border-primary/40 object-cover shadow-md landscape:h-20 landscape:w-20"
               />
             )}
             <div>
               <h1 className="text-3xl font-bold text-primary sm:text-4xl">{businessName}</h1>
-              <p className="mt-1 text-sm text-muted sm:text-base">{brand.tagline}</p>
+              <p className="mt-1 text-sm text-muted sm:text-base">{(business?.rubro === 'salon' ? 'Belleza, cuidado y estilo personalizado' : business?.rubro === 'peluqueria' ? 'Cortes, color y estilo a tu medida' : brand.tagline)}</p>
             </div>
           </div>
           <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row landscape:mt-0">
@@ -265,7 +265,7 @@ export default function Home() {
 
         <MyAppointments />
 
-        {brand.about && <p className="mb-8 text-center text-muted">{brand.about}</p>}
+        {(business?.rubro === 'salon' ? 'Reserva tu cita en segundos y disfruta una atención personalizada sin esperas.' : business?.rubro === 'peluqueria' ? 'Cuidamos tu imagen con profesionales expertos. Agenda tu turno sin esperas.' : brand.about) && <p className="mb-8 text-center text-muted">{(business?.rubro === 'salon' ? 'Reserva tu cita en segundos y disfruta una atención personalizada sin esperas.' : business?.rubro === 'peluqueria' ? 'Cuidamos tu imagen con profesionales expertos. Agenda tu turno sin esperas.' : brand.about)}</p>}
 
         {groups.map(([category, list]) => (
           <CategoryRow key={category} category={category} list={list} symbol={symbol} />
@@ -321,6 +321,8 @@ export default function Home() {
     </div>
   )
 }
+
+
 
 
 
