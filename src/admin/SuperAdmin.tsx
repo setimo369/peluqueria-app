@@ -28,6 +28,8 @@ function slugify(text: string): string {
 
 export default function SuperAdmin() {
   const { email, signOut } = useAuth()
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  useEffect(() => { supabase.auth.getUser().then(async ({ data }) => { if (!data.user) { setAllowed(false); return; } const { data: r } = await supabase.from('admin_users').select('is_super_admin').eq('user_id', data.user.id).maybeSingle(); setAllowed(Boolean(r?.is_super_admin)); }); }, []);
   const [tenants, setTenants] = useState<TenantOverview[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -101,8 +103,7 @@ export default function SuperAdmin() {
     setTimeout(() => setCopiedSlug(null), 2000)
   }
 
-  return (
-    <div className="min-h-screen bg-bg text-ink">
+  if (allowed === null) return <p className="p-10 text-center text-muted">Verificando permisos maestros…</p>; if (!allowed) return <div className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-bold text-red-400">Acceso restringido</h1><p className="mt-2 text-sm text-muted">Esta área es exclusiva del administrador maestro SETII.</p></div>; return (<div className="min-h-screen bg-bg text-ink">
       <header className="border-b border-line bg-surface px-4 py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div>
@@ -275,6 +276,7 @@ export default function SuperAdmin() {
     </div>
   )
 }
+
 
 
 
