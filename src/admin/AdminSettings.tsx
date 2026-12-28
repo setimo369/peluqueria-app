@@ -46,7 +46,7 @@ function toForm(s: BusinessSettings): Form {
   }
 }
 
-function PasswordForm() {
+function PasswordForm() { const { basePath } = useBusiness();
   const { email: currentEmail } = useAuth()
   const [newEmail, setNewEmail] = useState(currentEmail ?? '')
   const [password, setPassword] = useState('')
@@ -71,7 +71,7 @@ function PasswordForm() {
     if (emailChanged) updates.email = cleanEmail
     if (passChanged) updates.password = password
 
-    const { error } = await supabase.auth.updateUser(updates)
+    const { error } = await supabase.auth.updateUser(updates, { emailRedirectTo: `${window.location.origin}${basePath}/admin` })
     if (error) {
       setMessage({ ok: false, text: error.message })
     } else {
@@ -285,5 +285,6 @@ export default function AdminSettings() {
     </div>
   )
 }
+
 
 
