@@ -1,4 +1,4 @@
-﻿import { useState, type FormEvent } from 'react'
+﻿import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { brand } from '../brand.config'
 import InstallButton from '../components/InstallButton'
@@ -17,6 +17,10 @@ export default function AdminLogin() {
   const [busy, setBusy] = useState(false)
 
   const businessName = settings?.business_name || brand.name
+
+  useEffect(() => {
+    document.title = `${businessName} · Admin`
+  }, [businessName])
 
   if (state === 'admin') return <Navigate to={`${basePath}/admin`} replace />
 
