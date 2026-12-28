@@ -86,7 +86,7 @@ export default function SuperAdmin() {
     }
   }
 
-  async function handleDelete(t: TenantOverview) { if (t.id === '00000000-0000-0000-0000-000000000001') return setError('No puedes eliminar el negocio maestro.'); if (!window.confirm(`¿Eliminar definitivamente "${t.slug}" y todos sus datos?`)) return; try { const { error: dErr } = await supabase.from('businesses').delete().eq('id', t.id); if (dErr) throw dErr; await load(); } catch (e) { setError(adminError(e)); } } async function handleToggle(t: TenantOverview) {
+  async function handleDelete(t: TenantOverview) { if (t.id === '00000000-0000-0000-0000-000000000001') return setError('No puedes eliminar el negocio maestro.'); if (!window.confirm(`¿Eliminar definitivamente "${t.slug}" y todos sus datos?`)) return; try { const { error: dErr } = await supabase.from('businesses').delete().eq('id', t.id); if (dErr) throw dErr; await load(); } catch (e) { setError(adminError(e)); } } async function handleResetCredentials(t: TenantOverview) { setError(null); setOk(null); const newPass = window.prompt(`Nueva contrasena para "${t.slug}" (minimo 8 caracteres, o vacio para no cambiarla):`); if (newPass === null) return; const newMail = window.prompt(`Nuevo correo para "${t.slug}" (opcional, vacio para mantener el actual):`); if (newMail === null) return; if (!newPass.trim() && !newMail.trim()) return; try { const { data, error: rpcErr } = await supabase.rpc('admin_reset_owner_credentials', { p_business_id: t.id, p_new_password: newPass.trim() || null, p_new_email: newMail.trim() || null }); if (rpcErr) { setError(rpcErr.message); return; } setOk(`Credenciales actualizadas para "${t.slug}" (Correo: ${data}).`); } catch (e) { setError(adminError(e)); } } async function handleToggle(t: TenantOverview) {
     try {
       await toggleTenantActive(t.id, !t.active)
       await load()
@@ -250,7 +250,7 @@ export default function SuperAdmin() {
                       >
                         Panel Admin
                       </Link>
-                      <button
+                      {t.id !== '00000000-0000-0000-0000-000000000001' && <button type="button" onClick={() => void handleResetCredentials(t)} className="rounded-brand border border-line px-3 py-1.5 text-ink">Clave</button>}<button
                         type="button"
                         onClick={() => copyLink(t.slug)}
                         className="rounded-brand border border-line px-3 py-1.5 text-ink"
@@ -275,5 +275,6 @@ export default function SuperAdmin() {
     </div>
   )
 }
+
 
 
