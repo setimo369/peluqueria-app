@@ -103,7 +103,7 @@ export default function SuperAdmin() {
     setTimeout(() => setCopiedSlug(null), 2000)
   }
 
-  if (allowed === null) return <p className="p-10 text-center text-muted">Verificando permisos maestros…</p>; if (!allowed) return <div className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-bold text-red-400">Acceso restringido</h1><p className="mt-2 text-sm text-muted">Esta área es exclusiva del administrador maestro SETII.</p></div>; return (<div className="min-h-screen bg-bg text-ink">
+  if (allowed === null) return <p className="p-10 text-center text-muted">Verificando permisos maestros…</p>; if (!allowed) return <div className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-bold text-red-400">Acceso restringido</h1><p className="mt-2 text-sm text-muted">Esta área es exclusiva del administrador maestro SETII.</p><button type="button" onClick={() => void signOut().then(() => window.location.assign('/admin/login'))} className="mt-4 rounded-brand bg-primary px-4 py-2 text-sm font-semibold text-primary-ink">Iniciar sesión como SuperAdmin</button></div>; return (<div className="min-h-screen bg-bg text-ink">
       <header className="border-b border-line bg-surface px-4 py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div>
@@ -276,6 +276,7 @@ export default function SuperAdmin() {
     </div>
   )
 }
+
 
 
 
