@@ -140,7 +140,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(async () => {
     try {
-      const business = await resolveBusiness(slug)
+      if (!slug) { applyPalette('barberia'); setData((d) => ({ ...d, business: null, settings: null, loading: false, error: null })); return; } const business = await resolveBusiness(slug)
       applyPalette(business.rubro)
       const [settings, services, staff, staffServices, hours] = await Promise.all([
         getSettings(business.id),
@@ -232,3 +232,4 @@ export function useBusiness(): BusinessState {
   if (!ctx) throw new Error('useBusiness debe usarse dentro de BusinessProvider')
   return ctx
 }
+

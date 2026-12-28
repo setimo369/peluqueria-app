@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+﻿import { Route, Routes } from 'react-router-dom'
 import AdminAppointments from './admin/AdminAppointments'
 import AdminClients from './admin/AdminClients'
 import AdminGuard from './admin/AdminGuard'
@@ -36,7 +36,7 @@ export default function App() {
     <BusinessProvider>
       <Routes>
         {/* Negocio por defecto en raíz (/) */}
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<AdminRoot />}><Route index element={<SuperAdmin />} /></Route>
         <Route path="/reservar" element={<Book />} />
         <Route path="/cita/:token" element={<AppointmentPage />} />
 
@@ -78,3 +78,4 @@ export default function App() {
     </BusinessProvider>
   )
 }
+
