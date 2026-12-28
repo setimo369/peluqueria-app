@@ -46,9 +46,31 @@ function toForm(s: BusinessSettings): Form {
   }
 }
 
-function PasswordForm() { const { basePath } = useBusiness();
+function translateAuthError(msg: string): string {
+  const m = msg.toLowerCase()
+  if (m.includes('already been registered') || m.includes('already exists')) {
+    return 'Este correo ya está registrado en otro usuario.'
+  }
+  if (m.includes('database error checking email')) {
+    return 'Error al verificar el correo en la base de datos. Intenta con otro correo.'
+  }
+  if (m.includes('invalid email')) {
+    return 'El formato del correo no es válido.'
+  }
+  if (m.includes('at least') && m.includes('character')) {
+    return 'La contraseña debe tener al menos 8 caracteres.'
+  }
+  if (m.includes('same password')) {
+    return 'La nueva contraseña debe ser diferente a la actual.'
+  }
+  return msg
+}
+
+function PasswordForm() {
+  const { business, basePath } = useBusiness()
   const { email: currentEmail } = useAuth()
-  const [newEmail, setNewEmail] = useState(currentEmail ?? '')
+  const isSuperAdmin = currentEmail?.toLowerCase() === 'setimohormigon@gmail.com'
+  const [newEmail, setNewEmail] = useState(isSuperAdmin ? '' : (currentEmail ?? ''))
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -67,13 +89,34 @@ function PasswordForm() { const { basePath } = useBusiness();
     }
 
     setBusy(true)
+    if (isSuperAdmin && business) {
+      const { data, error } = await supabase.rpc('admin_reset_owner_credentials', {
+        p_business_id: business.id,
+        p_new_password: passChanged ? password : null,
+        p_new_email: emailChanged ? cleanEmail : null,
+      })
+      if (error) {
+        setMessage({ ok: false, text: translateAuthError(error.message) })
+      } else {
+        setMessage({
+          ok: true,
+          text: `Credenciales del dueño actualizadas (Correo: ${data}). Tu cuenta maestra no fue modificada.`,
+        })
+        if (passChanged) setPassword('')
+      }
+      setBusy(false)
+      return
+    }
+
     const updates: { email?: string; password?: string } = {}
     if (emailChanged) updates.email = cleanEmail
     if (passChanged) updates.password = password
 
-    const { error } = await supabase.auth.updateUser(updates, { emailRedirectTo: `${window.location.origin}${basePath}/admin` })
+    const { error } = await supabase.auth.updateUser(updates, {
+      emailRedirectTo: `${window.location.origin}${basePath}/admin`,
+    })
     if (error) {
-      setMessage({ ok: false, text: error.message })
+      setMessage({ ok: false, text: translateAuthError(error.message) })
     } else {
       setMessage({
         ok: true,
