@@ -335,13 +335,14 @@ export default function AdminSettings() {
         </p>
       </section>
 
-      <section className="mt-6 rounded-brand border border-line bg-surface p-4"><h2 className="mb-1 font-bold">Buzón de sugerencias</h2><p className="mb-3 text-xs text-muted">Envía ideas o mejoras directamente a los creadores de la plataforma.</p><SuggestionBox /></section><section className="mt-6 rounded-brand border border-line bg-surface p-4"><h2 className="mb-1 font-bold">Buzón de sugerencias</h2><p className="mb-3 text-xs text-muted">Envía ideas o mejoras directamente a los creadores de la plataforma.</p><SuggestionBox /></section><section className="mt-6 rounded-brand border border-line bg-surface p-4">
+      <section className="mt-6 rounded-brand border border-line bg-surface p-4"><h2 className="mb-1 font-bold">Buzón de sugerencias</h2><p className="mb-3 text-xs text-muted">Envía ideas o mejoras directamente a los creadores de la plataforma.</p><SuggestionBox /></section><section className="mt-6 rounded-brand border border-line bg-surface p-4">
         <h2 className="mb-3 font-bold">Seguridad</h2>
         <PasswordForm />
       </section>
     </div>
   )
 }
+
 
 
 
