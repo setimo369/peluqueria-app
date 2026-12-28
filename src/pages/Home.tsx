@@ -310,17 +310,14 @@ export default function Home() {
           <ContactSection />
         </div>
 
-        <footer className="mt-12 text-center">
-          <Link to={`${basePath}/admin`} className="text-xs text-muted underline">
-            Acceso administrador
-          </Link>
-        </footer>
+        <footer className="mt-12 text-center"><p className="text-xs text-muted">Powered by <span className="font-semibold text-primary">SETII</span></p></footer>
       </main>
 
       <WhatsAppFab /></>}
     </div>
   )
 }
+
 
 
 
