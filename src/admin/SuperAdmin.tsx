@@ -1,4 +1,5 @@
-﻿import { btnPrimary, Field, inputCls, Notice } from './ui'
+﻿import InstallButton from '../components/InstallButton'
+import { btnPrimary, Field, inputCls, Notice } from './ui'
 import { supabase } from '../lib/supabase'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -113,12 +114,7 @@ export default function SuperAdmin() {
             </span>
             <h1 className="text-xl font-bold">Fábrica de Clientes (Barbería · Peluquería · Salón)</h1>
           </div>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="hidden text-muted sm:inline">{email}</span>
-            <button type="button" onClick={() => void signOut()} className="text-muted underline">
-              Salir
-            </button>
-          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm"><InstallButton compact label="Instalar SETII" appName="SETII Maestro" /><button type="button" onClick={async () => { const p = window.prompt('Nueva contraseña maestra (mínimo 8 caracteres):'); if (!p || p.trim().length < 8) return; const { error: pe } = await supabase.auth.updateUser({ password: p.trim() }); if (pe) setError(pe.message); else setOk('Contraseña maestra actualizada.'); }} className="rounded-brand border border-line px-3 py-1 text-xs font-semibold text-ink hover:border-primary">Mi clave</button><span className="hidden text-muted sm:inline">{email}</span><button type="button" onClick={() => void signOut()} className="text-muted underline">Salir</button></div>
         </div>
       </header>
 
@@ -277,6 +273,7 @@ export default function SuperAdmin() {
     </div>
   )
 }
+
 
 
 
