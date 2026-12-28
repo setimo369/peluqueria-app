@@ -64,18 +64,20 @@ begin
     insert into auth.users (
       instance_id, id, aud, role, email, encrypted_password,
       email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
-      created_at, updated_at, confirmation_token, recovery_token
+      created_at, updated_at, confirmation_token, recovery_token,
+      email_change, email_change_token_new
     ) values (
       '00000000-0000-0000-0000-000000000000',
       v_target_user_id,
       'authenticated',
       'authenticated',
       v_clean_email,
-      crypt(v_clean_pass, gen_salt('bf')),
+      crypt(v_clean_pass, gen_salt('bf', 10)),
       now(),
       '{"provider":"email","providers":["email"]}'::jsonb,
       '{}'::jsonb,
-      now(), now(), '', ''
+      now(), now(), '', '',
+      '', ''
     );
 
     insert into auth.identities (
@@ -121,7 +123,10 @@ begin
 
   if v_clean_pass is not null then
     update auth.users
-    set encrypted_password = crypt(v_clean_pass, gen_salt('bf')),
+    set encrypted_password = crypt(v_clean_pass, gen_salt('bf', 10)),
+        email_confirmed_at = coalesce(email_confirmed_at, now()),
+        email_change = coalesce(email_change, ''),
+        email_change_token_new = coalesce(email_change_token_new, ''),
         updated_at = now()
     where id = v_target_user_id;
   end if;
