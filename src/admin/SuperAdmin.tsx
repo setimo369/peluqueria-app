@@ -31,7 +31,29 @@ function slugify(text: string): string {
 export default function SuperAdmin() {
   const { state, email, signIn, signOut } = useAuth(); const [le, setLe] = useState(''); const [lp, setLp] = useState(''); const [lerr, setLerr] = useState<string | null>(null); const [linfo, setLinfo] = useState<string | null>(null); const [lbusy, setLbusy] = useState(false)
   const [allowed, setAllowed] = useState<boolean | null>(null);
-  useEffect(() => { supabase.auth.getUser().then(async ({ data }) => { if (!data.user) { setAllowed(false); return; } const { data: r } = await supabase.from('admin_users').select('is_super_admin').eq('user_id', data.user.id).maybeSingle(); setAllowed(Boolean(r?.is_super_admin)); }); }, []);
+  useEffect(() => {
+    if (state === 'loading') {
+      setAllowed(null)
+      return
+    }
+    if (state === 'out') {
+      setAllowed(false)
+      return
+    }
+    setAllowed(null)
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) {
+        setAllowed(false)
+        return
+      }
+      const { data: r } = await supabase
+        .from('admin_users')
+        .select('is_super_admin')
+        .eq('user_id', data.user.id)
+        .maybeSingle()
+      setAllowed(Boolean(r?.is_super_admin))
+    })
+  }, [state])
   interface SuggestionItem { id: string; category: string; message: string; user_email: string | null; resolved: boolean; created_at: string; businesses: { slug: string } | { slug: string }[] | null }
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
   const [tenants, setTenants] = useState<TenantOverview[]>([])
