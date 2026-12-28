@@ -1,4 +1,5 @@
-﻿import { useState, type FormEvent } from 'react'
+﻿import { useAuth } from './AuthContext'
+import { useState, type FormEvent } from 'react'
 import { useBusiness } from '../context/BusinessContext'
 import { supabase } from '../lib/supabase'
 import type { BusinessSettings } from '../lib/types'
@@ -46,34 +47,72 @@ function toForm(s: BusinessSettings): Form {
 }
 
 function PasswordForm() {
+  const { email: currentEmail } = useAuth()
+  const [newEmail, setNewEmail] = useState(currentEmail ?? '')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (password.length < 8) return setMessage({ ok: false, text: 'Usa al menos 8 caracteres.' })
+    const cleanEmail = newEmail.trim()
+    const emailChanged = cleanEmail !== '' && cleanEmail !== currentEmail
+    const passChanged = password.length > 0
+
+    if (!emailChanged && !passChanged) {
+      return setMessage({ ok: false, text: 'Escribe un correo nuevo o una contraseña nueva.' })
+    }
+    if (passChanged && password.length < 8) {
+      return setMessage({ ok: false, text: 'La contraseña debe tener al menos 8 caracteres.' })
+    }
+
     setBusy(true)
-    const { error } = await supabase.auth.updateUser({ password })
-    setMessage(error ? { ok: false, text: error.message } : { ok: true, text: 'Contraseña actualizada.' })
-    if (!error) setPassword('')
+    const updates: { email?: string; password?: string } = {}
+    if (emailChanged) updates.email = cleanEmail
+    if (passChanged) updates.password = password
+
+    const { error } = await supabase.auth.updateUser(updates)
+    if (error) {
+      setMessage({ ok: false, text: error.message })
+    } else {
+      setMessage({
+        ok: true,
+        text: emailChanged
+          ? 'Datos actualizados. Revisa tu nuevo correo para confirmar el cambio.'
+          : 'Contraseña actualizada.',
+      })
+      if (passChanged) setPassword('')
+    }
     setBusy(false)
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form onSubmit={submit} className="space-y-4">
       {message && <Notice kind={message.ok ? 'ok' : 'error'}>{message.text}</Notice>}
-      <Field label="Nueva contraseña">
-        <input
-          className={inputCls}
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="new-password"
-        />
-      </Field>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Correo de acceso" hint="Cámbialo por tu correo personal para tomar el control.">
+          <input
+            className={inputCls}
+            type="email"
+            value={newEmail}
+            onChange={(e) => setNewEmail(e.target.value)}
+            autoComplete="email"
+            placeholder="tu-correo@ejemplo.com"
+          />
+        </Field>
+        <Field label="Nueva contraseña" hint="Mínimo 8 caracteres (déjalo vacío si no la cambias).">
+          <input
+            className={inputCls}
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
+            placeholder="••••••••"
+          />
+        </Field>
+      </div>
       <button type="submit" disabled={busy} className={btnGhost}>
-        {busy ? 'Guardando…' : 'Cambiar contraseña'}
+        {busy ? 'Guardando…' : 'Actualizar correo y contraseña'}
       </button>
     </form>
   )
@@ -246,4 +285,5 @@ export default function AdminSettings() {
     </div>
   )
 }
+
 
