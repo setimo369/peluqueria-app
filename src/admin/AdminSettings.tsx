@@ -118,6 +118,63 @@ function PasswordForm() { const { basePath } = useBusiness();
   )
 }
 
+function SuggestionBox() {
+  const { business } = useBusiness()
+  const { email } = useAuth()
+  const [cat, setCat] = useState('Mejora')
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
+
+  async function send(e: FormEvent) {
+    e.preventDefault()
+    if (!business || msg.trim().length < 5) {
+      return setStatus({ ok: false, text: 'Escribe tu sugerencia con al menos 5 caracteres.' })
+    }
+    setBusy(true)
+    setStatus(null)
+    const { error } = await supabase.from('suggestions').insert({
+      business_id: business.id,
+      user_email: email ?? null,
+      category: cat,
+      message: msg.trim(),
+    })
+    if (error) {
+      setStatus({ ok: false, text: error.message })
+    } else {
+      setMsg('')
+      setStatus({ ok: true, text: '¡Gracias! Tu sugerencia fue enviada al equipo de SETII.' })
+    }
+    setBusy(false)
+  }
+
+  return (
+    <form onSubmit={send} className="space-y-3">
+      {status && <Notice kind={status.ok ? 'ok' : 'error'}>{status.text}</Notice>}
+      <Field label="Tipo de mensaje">
+        <select className={inputCls} value={cat} onChange={(e) => setCat(e.target.value)}>
+          <option value="Mejora">💡 Idea o mejora para la app</option>
+          <option value="Problema">🛠️ Reportar un problema</option>
+          <option value="Consulta">💬 Consulta o soporte</option>
+        </select>
+      </Field>
+      <Field label="Tu sugerencia para SETII">
+        <textarea
+          className={inputCls}
+          rows={3}
+          value={msg}
+          onChange={(e) => setMsg(e.target.value)}
+          placeholder="Cuéntanos qué función te gustaría ver o cómo podemos ayudarte..."
+          required
+        />
+      </Field>
+      <button type="submit" disabled={busy} className={btnPrimary}>
+        {busy ? 'Enviando…' : 'Enviar sugerencia a SETII'}
+      </button>
+    </form>
+  )
+}
+
 export default function AdminSettings() {
   const { business, basePath, settings, reload } = useBusiness(); const [logoUrl, setLogoUrl] = useState(business?.logo_url ?? ''); const [uploadingLogo, setUploadingLogo] = useState(false)
   const [form, setForm] = useState<Form | null>(() => (settings ? toForm(settings) : null))
@@ -278,13 +335,16 @@ export default function AdminSettings() {
         </p>
       </section>
 
-      <section className="mt-6 rounded-brand border border-line bg-surface p-4">
+      <section className="mt-6 rounded-brand border border-line bg-surface p-4"><h2 className="mb-1 font-bold">Buzón de sugerencias</h2><p className="mb-3 text-xs text-muted">Envía ideas o mejoras directamente a los creadores de la plataforma.</p><SuggestionBox /></section><section className="mt-6 rounded-brand border border-line bg-surface p-4"><h2 className="mb-1 font-bold">Buzón de sugerencias</h2><p className="mb-3 text-xs text-muted">Envía ideas o mejoras directamente a los creadores de la plataforma.</p><SuggestionBox /></section><section className="mt-6 rounded-brand border border-line bg-surface p-4">
         <h2 className="mb-3 font-bold">Seguridad</h2>
         <PasswordForm />
       </section>
     </div>
   )
 }
+
+
+
 
 
 

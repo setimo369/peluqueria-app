@@ -32,6 +32,8 @@ export default function SuperAdmin() {
   const { state, email, signIn, signOut } = useAuth(); const [le, setLe] = useState(''); const [lp, setLp] = useState(''); const [lerr, setLerr] = useState<string | null>(null); const [linfo, setLinfo] = useState<string | null>(null); const [lbusy, setLbusy] = useState(false)
   const [allowed, setAllowed] = useState<boolean | null>(null);
   useEffect(() => { supabase.auth.getUser().then(async ({ data }) => { if (!data.user) { setAllowed(false); return; } const { data: r } = await supabase.from('admin_users').select('is_super_admin').eq('user_id', data.user.id).maybeSingle(); setAllowed(Boolean(r?.is_super_admin)); }); }, []);
+  interface SuggestionItem { id: string; category: string; message: string; user_email: string | null; resolved: boolean; created_at: string; businesses: { slug: string } | { slug: string }[] | null }
+  const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
   const [tenants, setTenants] = useState<TenantOverview[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -48,6 +50,7 @@ export default function SuperAdmin() {
     setLoading(true)
     setError(null)
     try {
+      const { data: sugs } = await supabase.from('suggestions').select('id, category, message, user_email, resolved, created_at, businesses(slug)').order('created_at', { ascending: false }); setSuggestions((sugs as unknown as SuggestionItem[]) ?? []);
       setTenants(await listAllTenants())
     } catch (e) {
       setError(adminError(e))
@@ -105,7 +108,67 @@ export default function SuperAdmin() {
     setTimeout(() => setCopiedSlug(null), 2000)
   }
 
-  if (allowed === null) return <p className="p-10 text-center text-muted">Cargando SETII…</p>; if (!allowed) return (<main className="mx-auto max-w-sm px-4 py-16"><p className="mb-1 text-center text-3xl font-extrabold uppercase tracking-widest text-primary">SETII</p><h1 className="mb-1 text-center text-3xl font-bold text-ink">Panel de Producción</h1><p className="mb-8 text-center text-sm text-muted">Acceso exclusivo del administrador maestro</p>{state === 'admin' ? <div className="space-y-3"><Notice kind="error">La sesión actual ({email}) pertenece a un negocio cliente.</Notice><button type="button" onClick={() => void signOut()} className="w-full rounded-brand border border-line py-2 text-sm text-ink">Cerrar sesión y entrar como SuperAdmin</button></div> : <form onSubmit={async (e) => { e.preventDefault(); setLbusy(true); setLerr(null); const er = await signIn(le.trim(), lp); if (er) setLerr(er); setLbusy(false); }} className="space-y-4">{lerr && <Notice kind="error">{lerr}</Notice>}{linfo && <Notice kind="ok">{linfo}</Notice>}<Field label="Correo maestro"><input className={inputCls} type="email" value={le} onChange={(e) => setLe(e.target.value)} required /></Field><Field label="Contraseña"><input className={inputCls} type="password" value={lp} onChange={(e) => setLp(e.target.value)} required /></Field><button type="submit" disabled={lbusy} className={`${btnPrimary} w-full py-3`}>{lbusy ? 'Entrando…' : 'Entrar al Panel SETII'}</button><button type="button" disabled={lbusy} onClick={async () => { const c = le.trim(); if (!c) return setLerr('Escribe tu correo maestro arriba primero.'); setLbusy(true); setLerr(null); setLinfo(null); const { error: re } = await supabase.auth.resetPasswordForEmail(c, { redirectTo: window.location.origin }); if (re) setLerr(re.message); else setLinfo('Te enviamos un enlace a tu correo para restablecer la contraseña maestra.'); setLbusy(false); }} className="w-full text-center text-xs text-muted underline hover:text-primary">¿Olvidaste tu contraseña?</button></form>}</main>); return (<div className="min-h-screen bg-bg text-ink">
+  if (allowed === null) return <p className="p-10 text-center text-muted">Cargando SETII…</p>; if (!allowed) return (<main className="mx-auto max-w-sm px-4 py-16"><p className="mb-1 text-center text-3xl font-extrabold uppercase tracking-widest text-primary">SETII</p><h1 className="mb-1 text-center text-3xl font-bold text-ink">Panel de Producción</h1><p className="mb-8 text-center text-sm text-muted">Acceso exclusivo del administrador maestro</p>{state === 'admin' ? <div className="space-y-3"><Notice kind="error">La sesión actual ({email}) pertenece a un negocio cliente.</Notice><button type="button" onClick={() => void signOut()} className="w-full rounded-brand border border-line py-2 text-sm text-ink">Cerrar sesión y entrar como SuperAdmin</button></div> : <form onSubmit={async (e) => { e.preventDefault(); setLbusy(true); setLerr(null); const er = await signIn(le.trim(), lp); if (er) setLerr(er); setLbusy(false); }} className="space-y-4">{lerr && <Notice kind="error">{lerr}</Notice>}{linfo && <Notice kind="ok">{linfo}</Notice>}<Field label="Correo maestro"><input className={inputCls} type="email" value={le} onChange={(e) => setLe(e.target.value)} required /></Field><Field label="Contraseña"><input className={inputCls} type="password" value={lp} onChange={(e) => setLp(e.target.value)} required /></Field><button type="submit" disabled={lbusy} className={`${btnPrimary} w-full py-3`}>{lbusy ? 'Entrando…' : 'Entrar al Panel SETII'}</button><button type="button" disabled={lbusy} onClick={async () => { const c = le.trim(); if (!c) return setLerr('Escribe tu correo maestro arriba primero.'); setLbusy(true); setLerr(null); setLinfo(null); const { error: re } = await supabase.auth.resetPasswordForEmail(c, { redirectTo: window.location.origin }); if (re) setLerr(re.message); else setLinfo('Te enviamos un enlace a tu correo para restablecer la contraseña maestra.'); setLbusy(false); }} className="w-full text-center text-xs text-muted underline hover:text-primary">¿Olvidaste tu contraseña?</button></form>}
+        <div>
+          <h2 className="mb-3 text-lg font-bold">
+            Buzón de sugerencias ({suggestions.filter((s) => !s.resolved).length} nuevas)
+          </h2>
+          {suggestions.length === 0 ? (
+            <p className="rounded-brand border border-line bg-surface p-4 text-sm text-muted">
+              Aún no hay sugerencias enviadas por los administradores.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {suggestions.map((s) => {
+                const b = Array.isArray(s.businesses) ? s.businesses[0] : s.businesses
+                return (
+                  <div
+                    key={s.id}
+                    className={`rounded-brand border p-4 ${
+                      s.resolved ? 'border-line bg-surface/50 opacity-70' : 'border-primary/40 bg-surface'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-primary/15 px-2 py-0.5 font-semibold text-primary">
+                          {s.category}
+                        </span>
+                        <span className="font-bold text-ink">/{b?.slug ?? 'negocio'}</span>
+                        {s.user_email && <span className="text-muted">({s.user_email})</span>}
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await supabase
+                              .from('suggestions')
+                              .update({ resolved: !s.resolved })
+                              .eq('id', s.id)
+                            await load()
+                          }}
+                          className="font-semibold text-primary underline"
+                        >
+                          {s.resolved ? 'Reabrir' : 'Marcar atendida'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await supabase.from('suggestions').delete().eq('id', s.id)
+                            await load()
+                          }}
+                          className="text-red-400 underline"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-sm text-ink">{s.message}</p>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div></main>); return (<div className="min-h-screen bg-bg text-ink">
       <header className="border-b border-line bg-surface px-4 py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div>
@@ -269,10 +332,71 @@ export default function SuperAdmin() {
             </div>
           )}
         </div>
+        <div>
+          <h2 className="mb-3 text-lg font-bold">
+            Buzón de sugerencias ({suggestions.filter((s) => !s.resolved).length} nuevas)
+          </h2>
+          {suggestions.length === 0 ? (
+            <p className="rounded-brand border border-line bg-surface p-4 text-sm text-muted">
+              Aún no hay sugerencias enviadas por los administradores.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {suggestions.map((s) => {
+                const b = Array.isArray(s.businesses) ? s.businesses[0] : s.businesses
+                return (
+                  <div
+                    key={s.id}
+                    className={`rounded-brand border p-4 ${
+                      s.resolved ? 'border-line bg-surface/50 opacity-70' : 'border-primary/40 bg-surface'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-primary/15 px-2 py-0.5 font-semibold text-primary">
+                          {s.category}
+                        </span>
+                        <span className="font-bold text-ink">/{b?.slug ?? 'negocio'}</span>
+                        {s.user_email && <span className="text-muted">({s.user_email})</span>}
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await supabase
+                              .from('suggestions')
+                              .update({ resolved: !s.resolved })
+                              .eq('id', s.id)
+                            await load()
+                          }}
+                          className="font-semibold text-primary underline"
+                        >
+                          {s.resolved ? 'Reabrir' : 'Marcar atendida'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await supabase.from('suggestions').delete().eq('id', s.id)
+                            await load()
+                          }}
+                          className="text-red-400 underline"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-sm text-ink">{s.message}</p>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
       </main>
     </div>
   )
 }
+
 
 
 
