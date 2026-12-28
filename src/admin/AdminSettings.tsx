@@ -244,7 +244,7 @@ export default function AdminSettings() {
       <form onSubmit={submit} className="space-y-6">
         {message && <Notice kind={message.ok ? 'ok' : 'error'}>{message.text}</Notice>}
 
-        <section className="space-y-4 rounded-brand border border-line bg-surface p-4"><h2 className="font-bold">Identidad visual y logotipo</h2><Field label="Tipo de negocio (cambia los colores de la app)"><select id="rubro-sel" className={inputCls} defaultValue={business?.rubro ?? 'barberia'}><option value="barberia">Barberia (Negro / Dorado)</option><option value="peluqueria">Peluqueria (Azul / Celeste)</option><option value="salon">Salon de Belleza (Ciruela / Rosa)</option></select></Field><Field label="Logotipo del negocio (512x512)"><div className="flex items-center gap-4">{logoUrl && <img src={logoUrl} alt="Logo" className="h-16 w-16 rounded-full border border-line object-cover" />}<input type="file" accept="image/*" disabled={uploadingLogo} onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setUploadingLogo(true); try { const u = await uploadImage(f, 'logos'); setLogoUrl(u); } catch (err) { setMessage({ ok: false, text: adminError(err) }); } finally { setUploadingLogo(false); } }} className="text-sm text-muted" />{uploadingLogo && <span className="text-xs text-primary">Subiendo...</span>}</div></Field></section><section className="space-y-4 rounded-brand border border-line bg-surface p-4">
+        <section className="space-y-4 rounded-brand border border-line bg-surface p-4"><h2 className="font-bold">Identidad visual y logotipo</h2><Field label="Tipo de negocio (cambia los colores de la app)"><select id="rubro-sel" className={inputCls} defaultValue={business?.rubro ?? 'barberia'}><option value="barberia">Barberia (Negro / Dorado)</option><option value="peluqueria">Peluqueria (Azul / Celeste)</option><option value="salon">Salon de Belleza (Ciruela / Rosa)</option></select></Field><Field label="Logotipo del negocio (512x512)"><div className="flex items-center gap-4">{logoUrl && <img src={logoUrl} alt="Logo" className="h-16 w-16 rounded-full border border-line object-cover" />}<input type="file" accept="image/*" disabled={uploadingLogo} onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setUploadingLogo(true); try { const u = await uploadImage(f, 'logos'); setLogoUrl(u); if (business) { const { error: bErr } = await supabase.from('businesses').update({ logo_url: u }).eq('id', business.id); if (bErr) throw bErr; await reload(); setMessage({ ok: true, text: 'Logotipo actualizado.' }); } } catch (err) { setMessage({ ok: false, text: adminError(err) }); } finally { setUploadingLogo(false); } }} className="text-sm text-muted" />{uploadingLogo && <span className="text-xs text-primary">Subiendo...</span>}</div></Field></section><section className="space-y-4 rounded-brand border border-line bg-surface p-4">
           <h2 className="font-bold">Reservas</h2>
           <Toggle
             checked={f.multi_staff}
@@ -342,6 +342,7 @@ export default function AdminSettings() {
     </div>
   )
 }
+
 
 
 
