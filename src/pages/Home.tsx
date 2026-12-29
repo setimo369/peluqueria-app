@@ -216,7 +216,7 @@ export default function Home() {
               />
             )}
             <div>
-              <h1 className="text-3xl font-extrabold tracking-wide text-primary drop-shadow-sm sm:text-4xl">{businessName}</h1>
+              <h1 className="font-[Arial,sans-serif] text-3xl font-extrabold tracking-wide text-primary drop-shadow-sm sm:text-4xl">{businessName}</h1>
               <p className="mt-1 text-sm text-muted sm:text-base">{(business?.rubro === 'salon' ? 'Belleza, cuidado y estilo personalizado' : business?.rubro === 'peluqueria' ? 'Cortes, color y estilo a tu medida' : brand.tagline)}</p>
             </div>
           </div>
