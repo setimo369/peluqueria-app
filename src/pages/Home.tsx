@@ -207,7 +207,7 @@ export default function Home() {
         }
       >
         <div className="mx-auto max-w-5xl ">
-          <div className="mt-2 flex flex-row items-center justify-center gap-2.5 text-center sm:gap-4">
+          <div className="mx-auto mt-2 flex w-fit flex-row items-center justify-center gap-2.5 text-center sm:gap-4">
             {(business?.logo_url || (business?.id === '00000000-0000-0000-0000-000000000001' ? brand.logoUrl : null)) && (
               <img
                 src={business?.logo_url || (business?.id === '00000000-0000-0000-0000-000000000001' ? brand.logoUrl : undefined) || undefined}
