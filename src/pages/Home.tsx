@@ -206,8 +206,8 @@ export default function Home() {
             : undefined
         }
       >
-        <div className="mx-auto max-w-5xl landscape:flex landscape:items-center landscape:justify-between landscape:text-left">
-          <div className="flex flex-col items-center gap-3 landscape:flex-row landscape:gap-4 sm:flex-row sm:gap-4">
+        <div className="mx-auto max-w-5xl ">
+          <div className="mt-3 flex flex-col items-center gap-3 text-center">
             {(business?.logo_url || (business?.id === '00000000-0000-0000-0000-000000000001' ? brand.logoUrl : null)) && (
               <img
                 src={business?.logo_url || (business?.id === '00000000-0000-0000-0000-000000000001' ? brand.logoUrl : undefined) || undefined}
@@ -216,7 +216,7 @@ export default function Home() {
               />
             )}
             <div>
-              <h1 className="text-3xl font-bold text-primary sm:text-4xl">{businessName}</h1>
+              <h1 className="text-3xl font-extrabold tracking-wide text-primary drop-shadow-sm sm:text-4xl">{businessName}</h1>
               <p className="mt-1 text-sm text-muted sm:text-base">{(business?.rubro === 'salon' ? 'Belleza, cuidado y estilo personalizado' : business?.rubro === 'peluqueria' ? 'Cortes, color y estilo a tu medida' : brand.tagline)}</p>
             </div>
           </div>
