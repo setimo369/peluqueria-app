@@ -194,7 +194,7 @@ export default function SuperAdmin() {
       <header className="border-b border-line bg-surface px-4 py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="SETII" className="h-10 w-10 rounded-brand border border-line object-cover" />
+            <img src="/logo.png" alt="SETII" className="h-14 w-14 rounded-brand border border-line object-cover" />
             <div>
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
               SETII · Panel Maestro Multi-Negocio
