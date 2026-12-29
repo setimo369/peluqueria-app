@@ -38,10 +38,12 @@ function CategoryRow({
   category,
   list,
   symbol,
+  onPreview,
 }: {
   category: string
   list: Service[]
   symbol: string
+  onPreview: (s: Service) => void
 }) {
   const { basePath } = useBusiness()
   const rowRef = useRef<HTMLUListElement>(null)
@@ -93,7 +95,7 @@ function CategoryRow({
             key={s.id}
             className="flex w-[44%] shrink-0 snap-start flex-col overflow-hidden rounded-brand border border-line bg-surface landscape:w-[23%] sm:w-[30%] lg:w-[22%]"
           >
-            <Photo url={s.photo_url} name={s.name} className="aspect-square w-full object-top" />
+            <div onClick={() => s.photo_url && onPreview(s)} className={s.photo_url ? "cursor-pointer" : undefined}><Photo url={s.photo_url} name={s.name} className="aspect-square w-full object-top" /></div>
             <div className="flex flex-1 flex-col justify-between p-3">
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -313,7 +315,40 @@ export default function Home() {
         <footer className="mt-12 text-center"><p className="text-xs text-muted">Powered by <span className="font-semibold text-primary">SETII</span></p></footer>
       </main>
 
-      <WhatsAppFab /></>}
+      <WhatsAppFab />
+      {preview && preview.photo_url && (
+        <div
+          onClick={() => setPreview(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md overflow-hidden rounded-brand border border-line bg-surface shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setPreview(null)}
+              aria-label="Cerrar vista previa"
+              className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-lg font-bold text-white hover:bg-black"
+            >
+              ×
+            </button>
+            <img src={preview.photo_url} alt={preview.name} className="max-h-[70vh] w-full object-contain bg-black" />
+            <div className="flex items-center justify-between gap-3 p-4">
+              <div>
+                <p className="font-bold text-ink">{preview.name}</p>
+                <p className="text-xs text-muted">{preview.duration_min} min · {formatMoney(preview.price_cents, symbol)}</p>
+              </div>
+              <Link
+                to={`${basePath}/reservar?servicio=${preview.id}`}
+                className="rounded-brand bg-primary px-4 py-2 text-xs font-semibold text-primary-ink"
+              >
+                Reservar
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}</>}
     </div>
   )
 }
