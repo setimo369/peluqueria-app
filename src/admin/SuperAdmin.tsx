@@ -193,11 +193,14 @@ export default function SuperAdmin() {
         </div></main>); return (<div className="min-h-screen bg-bg text-ink">
       <header className="border-b border-line bg-surface px-4 py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <div>
+          <div className="flex items-center gap-3">
+            <img src="/logo.png" alt="SETII" className="h-10 w-10 rounded-brand border border-line object-cover" />
+            <div>
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
               SETII · Panel Maestro Multi-Negocio
             </span>
             <h1 className="text-xl font-bold">Fábrica de Clientes (Barbería · Peluquería · Salón)</h1>
+          </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm"><InstallButton compact label="Instalar SETII" appName="SETII Maestro" /><button type="button" onClick={async () => { const p = window.prompt('Nueva contraseña maestra (mínimo 8 caracteres):'); if (!p || p.trim().length < 8) return; const { error: pe } = await supabase.auth.updateUser({ password: p.trim() }); if (pe) setError(pe.message); else setOk('Contraseña maestra actualizada.'); }} className="rounded-brand border border-line px-3 py-1 text-xs font-semibold text-ink hover:border-primary">Mi clave</button><span className="hidden text-muted sm:inline">{email}</span><button type="button" onClick={() => void signOut()} className="text-muted underline">Salir</button></div>
         </div>
