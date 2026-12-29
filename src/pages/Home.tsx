@@ -237,7 +237,7 @@ export default function Home() {
           aria-label="Secciones del catálogo"
           className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur"
         >
-          <div className="mx-auto flex max-w-5xl justify-center gap-2 overflow-x-auto px-4 py-2.5">
+          <div className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 py-2.5 sm:justify-center">
             {navItems.map((item) => {
               const isActive = activeId === item.id
               return (
