@@ -220,7 +220,7 @@ export default function Home() {
               <p className="mt-1 text-sm text-muted sm:text-base">{(business?.rubro === 'salon' ? 'Belleza, cuidado y estilo personalizado' : business?.rubro === 'peluqueria' ? 'Cortes, color y estilo a tu medida' : brand.tagline)}</p>
             </div>
           </div>
-          <div className="mt-3 flex flex-row items-center justify-end gap-2 self-start sm:mt-0">
+          <div className="mt-3 flex flex-row items-center justify-center gap-2">
             <Link
               to={`${basePath}/reservar`}
               className="rounded-brand bg-primary px-3 py-1 text-xs font-semibold text-primary-ink"
