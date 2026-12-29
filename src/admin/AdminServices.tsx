@@ -220,7 +220,7 @@ export default function AdminServices() {
             <Field label="Descripción (opcional)">
               <textarea className={inputCls} rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </Field>
-            <Field label="Categoría (opcional)" hint="Agrupa los servicios en la portada: Cabello, Barba, Color, Combos…">
+            <Field label="Categoría (opcional)" hint="Agrupa los servicios en la portada: Corte, Barba, Color, Combos…">
               <input className={inputCls} list="categories" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
               <datalist id="categories">
                 {categories.map((c) => (
