@@ -171,7 +171,6 @@ export default function SetiiShowcase() {
                         Solicitar Demo
                       </button>
                     )}
-                    <InstallButton compact label="Instalar" appName={p.name} />
                   </div>
                   <button
                     type="button"
