@@ -14,7 +14,7 @@ interface Item {
 }
 
 export default function MyAppointments() {
-  const { settings } = useBusiness()
+  const { business, settings } = useBusiness()
   const [items, setItems] = useState<Item[]>([])
   const tz = settings?.timezone ?? 'America/La_Paz'
 
@@ -43,7 +43,7 @@ export default function MyAppointments() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [business])
 
   if (items.length === 0) return null
 
