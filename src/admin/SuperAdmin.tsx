@@ -222,6 +222,71 @@ export default function SuperAdmin() {
           </p>
         )}
 
+        {/* Tablero Modular SETII (Opción B) */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">Ecosistema SETII · Bloque 1 (Listos para monetizar)</h2>
+            <Link
+              to="/"
+              target="_blank"
+              className="rounded-brand border border-line bg-surface px-3 py-1 text-xs font-semibold text-primary hover:border-primary"
+            >
+              Ver Vitrina Pública ↗
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-brand border border-primary/40 bg-surface p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-primary">Barberías & Salones</span>
+                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
+                  Activo
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-extrabold">{tenants.length}</p>
+              <p className="text-xs text-muted">negocios en producción</p>
+            </div>
+
+            <div className="rounded-brand border border-line bg-surface p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-ink">FlotaIA Enterprise</span>
+                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
+                  Listo
+                </span>
+              </div>
+              <p className="mt-2 text-sm font-semibold text-muted">Control de flotas y rutas</p>
+              <p className="mt-1 text-xs text-muted">Camiones, autos y cooperativas</p>
+            </div>
+
+            <div className="rounded-brand border border-line bg-surface p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-ink">El Casero</span>
+                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
+                  Listo
+                </span>
+              </div>
+              <p className="mt-2 text-sm font-semibold text-muted">Calculadora inteligente</p>
+              <p className="mt-1 text-xs text-muted">Ganancias y costos para comerciantes</p>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">
+              Bloque 2 · En expansión
+            </h3>
+            <div className="grid gap-2 sm:grid-cols-4">
+              {['KITY Limpieza', 'ConcretApp', 'Séptimo Vía IA', 'Área Audiovisual'].map((item) => (
+                <div
+                  key={item}
+                  className="flex items-center justify-between rounded-brand border border-line bg-surface/60 px-3 py-2 text-xs"
+                >
+                  <span className="font-semibold text-ink">{item}</span>
+                  <span className="text-[11px] text-muted">Próximo</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Formulario para crear un negocio nuevo en 10 segundos */}
         <form
           onSubmit={handleCreate}
