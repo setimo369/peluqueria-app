@@ -15,6 +15,7 @@ import AppointmentPage from './pages/Appointment'
 import Book from './pages/Book'
 import Home from './pages/Home'
 import Placeholder from './pages/Placeholder'
+import SetiiShowcase from './pages/SetiiShowcase'
 
 function MissingConfig() {
   return (
@@ -35,8 +36,8 @@ export default function App() {
   return (
     <BusinessProvider>
       <Routes>
-        {/* Negocio por defecto en raíz (/) */}
-        <Route path="/" element={<AdminRoot />}><Route index element={<SuperAdmin />} /></Route>
+        {/* Vitrina Pública SETII en raíz (/) */}
+        <Route path="/" element={<SetiiShowcase />} />
         <Route path="/reservar" element={<Book />} />
         <Route path="/cita/:token" element={<AppointmentPage />} />
 
