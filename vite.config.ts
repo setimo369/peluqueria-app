@@ -32,9 +32,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
-        name: brand.name,
-        short_name: shortName,
-        description: brand.tagline,
+        name: 'SETII Maestro',
+        short_name: 'SETII',
+        description: 'Panel Maestro Multi-Negocio SETII',
         lang: 'es',
         start_url: '/',
         scope: '/',
