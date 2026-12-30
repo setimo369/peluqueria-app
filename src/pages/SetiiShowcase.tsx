@@ -74,6 +74,8 @@ export default function SetiiShowcase() {
   const [plan, setPlan] = useState<'Mensual' | 'Semestral' | 'Anual'>('Mensual')
   const [buyerEmail, setBuyerEmail] = useState('')
   const [bizName, setBizName] = useState('')
+  const [receiptName, setReceiptName] = useState<string | null>(null)
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null)
 
   function addToCart(p: Product) {
     setCart((prev) => (prev.some((x) => x.id === p.id) ? prev : [...prev, p]))
@@ -287,6 +289,29 @@ export default function SetiiShowcase() {
                     placeholder="Tu correo para recibir el enlace"
                     className="w-full rounded-brand border border-line bg-bg px-3 py-2 text-ink"
                   />
+                  <label className="block rounded-brand border border-dashed border-line bg-bg p-2.5 text-center cursor-pointer hover:border-primary">
+                    <span className="font-semibold text-primary">
+                      {receiptName ? `Comprobante: ${receiptName}` : '+ Adjuntar foto del recibo / comprobante'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0]
+                        if (!file) return
+                        setReceiptName(file.name)
+                        setReceiptPreview(URL.createObjectURL(file))
+                      }}
+                    />
+                  </label>
+                  {receiptPreview && (
+                    <img
+                      src={receiptPreview}
+                      alt="Comprobante"
+                      className="mx-auto max-h-28 rounded-brand border border-line object-contain"
+                    />
+                  )}
                 </div>
 
                 <a
