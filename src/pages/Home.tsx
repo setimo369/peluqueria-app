@@ -152,6 +152,7 @@ export default function Home() {
     return map
   }, [services, staffServices])
 
+  const [preview, setPreview] = useState<Service | null>(null)
   const hasTeam = Boolean(settings?.multi_staff && staff.length > 0)
   const hasLocation = Boolean(
     settings && (settings.address || (settings.latitude !== null && settings.longitude !== null)),
@@ -270,7 +271,7 @@ export default function Home() {
         {(business?.rubro === 'salon' ? 'Reserva tu cita en segundos y disfruta una atención personalizada sin esperas.' : business?.rubro === 'peluqueria' ? 'Cuidamos tu imagen con profesionales expertos. Agenda tu turno sin esperas.' : brand.about) && <p className="mb-8 text-center text-muted">{(business?.rubro === 'salon' ? 'Reserva tu cita en segundos y disfruta una atención personalizada sin esperas.' : business?.rubro === 'peluqueria' ? 'Cuidamos tu imagen con profesionales expertos. Agenda tu turno sin esperas.' : brand.about)}</p>}
 
         {groups.map(([category, list]) => (
-          <CategoryRow key={category} category={category} list={list} symbol={symbol} />
+          <CategoryRow key={category} category={category} list={list} symbol={symbol} onPreview={setPreview} />
         ))}
 
         {hasTeam && (
@@ -337,7 +338,7 @@ export default function Home() {
             <div className="flex items-center justify-between gap-3 p-4">
               <div>
                 <p className="font-bold text-ink">{preview.name}</p>
-                <p className="text-xs text-muted">{preview.duration_min} min · {formatMoney(preview.price_cents, symbol)}</p>
+                <p className="text-xs text-muted">{preview.duration_min} min · {formatMoney(preview.price, symbol, brand.locale)}</p>
               </div>
               <Link
                 to={`${basePath}/reservar?servicio=${preview.id}`}
