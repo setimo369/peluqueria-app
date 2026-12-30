@@ -9,6 +9,8 @@ import {
   createTenantBusiness,
   listAllTenants,
   toggleTenantActive,
+  updateTenantPlan,
+  type BusinessPlan,
   type TenantOverview,
 } from './adminApi'
 import { useAuth } from './AuthContext'
@@ -64,6 +66,7 @@ export default function SuperAdmin() {
   const [businessName, setBusinessName] = useState('')
   const [slug, setSlug] = useState('')
   const [rubro, setRubro] = useState<BusinessRubro>('barberia')
+  const [plan, setPlan] = useState<BusinessPlan>('mensual')
   const [ownerEmail, setOwnerEmail] = useState('')
   const [creating, setCreating] = useState(false)
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null)
@@ -101,6 +104,7 @@ export default function SuperAdmin() {
         slug,
         businessName,
         rubro,
+        plan,
         ownerEmail: ownerEmail.trim() || undefined,
       })
       setOk(`¡Negocio "${businessName}" creado! Enlace: ${window.location.origin}/${slug}`)
@@ -262,7 +266,7 @@ export default function SuperAdmin() {
             </label>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3"><label className="block"><span className="mb-1 block text-xs font-semibold text-muted">Plan de uso *</span><select value={plan} onChange={(e) => setPlan(e.target.value as BusinessPlan)} className="w-full rounded-brand border border-line bg-bg px-3 py-2 text-ink"><option value="mensual">Mensual</option><option value="semestral">Semestral</option><option value="anual">Anual</option></select></label>
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-muted">
                 Correo del dueño (creado previamente en Supabase Auth)
@@ -290,7 +294,7 @@ export default function SuperAdmin() {
 
         {/* Listado de todos los negocios activos */}
         <div>
-          <h2 className="mb-3 text-lg font-bold">Negocios registrados ({tenants.length})</h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">Negocios registrados ({tenants.length})</h2><div className="flex flex-wrap gap-2 text-xs font-semibold"><button type="button" onClick={() => { const rows = [["Negocio","Rubro","Enlace","Plan","Fecha de creacion","Estado"], ...tenants.map((t) => { const n = Array.isArray(t.business_settings) ? t.business_settings[0]?.business_name : t.business_settings?.business_name; const f = t.created_at ? new Date(t.created_at).toLocaleDateString("es-BO") : ""; return [n || t.slug, t.rubro, `${window.location.origin}/${t.slug}`, t.plan || "mensual", f, t.active ? "Activo" : "Pausado"]; })]; const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, "\"\"")}"`).join(",")).join("\n"); const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `setii-negocios-${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url); }} className="rounded-brand border border-line bg-surface px-3 py-1.5 text-ink hover:border-primary">Descargar Excel</button><a href={`https://wa.me/?text=${encodeURIComponent("SETII - Negocios registrados (" + tenants.length + "):\n" + tenants.map((t) => { const n = Array.isArray(t.business_settings) ? t.business_settings[0]?.business_name : t.business_settings?.business_name; const f = t.created_at ? new Date(t.created_at).toLocaleDateString("es-BO") : ""; return "• " + (n || t.slug) + " (/" + t.slug + ") | Plan: " + (t.plan || "mensual").toUpperCase() + " | " + f + " | " + (t.active ? "Activo" : "Pausado"); }).join("\n"))}`} target="_blank" rel="noopener noreferrer" className="rounded-brand bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-500">Enviar por WhatsApp</a></div></div>
           {loading ? (
             <p className="text-muted">Cargando negocios…</p>
           ) : (
@@ -320,7 +324,7 @@ export default function SuperAdmin() {
                         </span>
                       </div>
                       <h3 className="mt-1 text-lg font-bold">{name || t.slug}</h3>
-                      <p className="text-xs text-muted">/{t.slug}</p>
+                      <p className="text-xs text-muted">/{t.slug}</p><div className="mt-2 flex flex-wrap items-center gap-2 text-xs"><span className="rounded-brand border border-line bg-bg px-2 py-0.5 text-muted">Creado: {t.created_at ? new Date(t.created_at).toLocaleDateString("es-BO") : "—"}</span><select aria-label={`Plan de ${name || t.slug}`} value={t.plan || "mensual"} onChange={async (e) => { await updateTenantPlan(t.id, e.target.value as BusinessPlan); await load(); }} className="rounded-brand border border-line bg-bg px-2 py-0.5 font-semibold text-primary"><option value="mensual">Plan: Mensual</option><option value="semestral">Plan: Semestral</option><option value="anual">Plan: Anual</option></select></div>
                     </div>
 
                     <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">

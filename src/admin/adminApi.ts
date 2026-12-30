@@ -50,7 +50,10 @@ export async function getActiveBusinessId(): Promise<string> {
 }
 
 // ---------- SuperAdmin SETII (Gestión de todos los negocios) ----------
+export type BusinessPlan = 'mensual' | 'semestral' | 'anual'
+
 export interface TenantOverview extends Business {
+  plan?: BusinessPlan
   business_settings: { business_name: string }[] | { business_name: string } | null
 }
 
@@ -67,9 +70,10 @@ export async function createTenantBusiness(input: {
   slug: string
   businessName: string
   rubro: BusinessRubro
+  plan?: BusinessPlan
   ownerEmail?: string
 }): Promise<string> {
-  return check<string>(
+  const newId = check<string>(
     await supabase.rpc('create_tenant_business', {
       p_slug: input.slug,
       p_business_name: input.businessName,
@@ -77,6 +81,14 @@ export async function createTenantBusiness(input: {
       p_owner_email: input.ownerEmail || null,
     }),
   )
+  if (input.plan && input.plan !== 'mensual') {
+    await supabase.from('businesses').update({ plan: input.plan }).eq('id', newId)
+  }
+  return newId
+}
+
+export async function updateTenantPlan(id: string, plan: BusinessPlan) {
+  check(await supabase.from('businesses').update({ plan }).eq('id', id))
 }
 
 export async function toggleTenantActive(id: string, active: boolean) {
